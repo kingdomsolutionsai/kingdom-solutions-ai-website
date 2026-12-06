@@ -401,6 +401,30 @@ export default function EntrepreneurAssessment() {
                   <span className="font-semibold text-gold">The Right Order Promise.</span> {RIGHT_ORDER_PROMISE}
                 </p>
               )}
+              <div className="mt-7 pt-6 border-t border-gold/40">
+                <h4 className="font-display text-xl mb-3">
+                  Turn your insight into a practical plan
+                </h4>
+                <p className="font-body text-sm leading-relaxed mb-4">
+                  {result.recommendation.href.includes("business-fast-track")
+                    ? "Imagine knowing who you serve, what to offer, how to communicate your value, and what to do next to pursue revenue. In the 30-Day Business Fast Track™, we work toward those foundations together, with Tabitha’s business guidance, Clarity Pro™ implementation support, and a 90-day roadmap."
+                    : "Your recommended next step above comes first. If you are also building or refining an expertise-based business and need foundational guidance, the 30-Day Business Fast Track™ may be worth exploring."}
+                </p>
+                <p className="font-body text-sm leading-relaxed mb-4">
+                  A 30-minute strategy conversation is an opportunity to discuss your result, your goals, and whether the program fits your needs. There is no obligation to enroll.
+                </p>
+                <a
+                  href={result.recommendation.href.includes("business-fast-track")
+                    ? "https://calendly.com/tabitha-kingdomsolutionsai/business-fast-track-strategy-call"
+                    : "/business-fast-track"}
+                  className="inline-flex items-center gap-2 font-body text-sm font-medium text-gold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold"
+                >
+                  {result.recommendation.href.includes("business-fast-track")
+                    ? "Book a Fast Track Strategy Call"
+                    : "Explore Fast Track when appropriate"}
+                  <ArrowRight size={16} aria-hidden="true" />
+                </a>
+              </div>
               <p className="font-body text-sm leading-relaxed mt-5">
                 Need to clarify fit, timing, or scope first?{" "}
                 <a
