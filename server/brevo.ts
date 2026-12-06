@@ -253,6 +253,12 @@ export function formatAssessmentResultsEmail(data: {
     ${result.primaryGap ? `<p style="color: #8c6927; font-weight: 600;">Close this gap now, and you start ${nextQuarterLabel()} ready.</p>` : ""}
     <p>${escapeHtml(result.recommendation.reason)}</p>
     <p style="margin: 24px 0;"><a href="${escapeHtml(recommendationUrl)}" style="display: inline-block; background: #1a1a1a; color: #fff; padding: 14px 20px; text-decoration: none;">${escapeHtml(result.recommendation.label)}</a></p>
+    <h3 style="font-size: 18px; margin: 24px 0 10px;">Turn your insight into a practical plan</h3>
+    ${result.recommendation.href.includes("business-fast-track")
+      ? `<p>Imagine knowing who you serve, what to offer, how to communicate your value, and what to do next to pursue revenue. In the 30-Day Business Fast Track™, we work toward those foundations together, with my business guidance, Clarity Pro™ implementation support, and a 90-day roadmap.</p>
+         <p>Bring your assessment result and your goals to a 30-minute strategy conversation. We can explore whether Fast Track is the right fit for you. There is no obligation to enroll.</p>
+         <p><a href="https://calendly.com/tabitha-kingdomsolutionsai/business-fast-track-strategy-call" style="color: #78591c; font-weight: bold; text-decoration: underline;">Book a Fast Track Strategy Call</a></p>`
+      : `<p>Your recommended next step above comes first. If you are also building or refining an expertise-based business and need foundational guidance, you can <a href="https://kingdomsolutionsai.com/business-fast-track" style="color: #78591c; text-decoration: underline;">explore the 30-Day Business Fast Track™</a> when appropriate.</p>`}
     <p>Questions about fit, timing, or scope? Reply to this email and tell me what remains uncertain.</p>
     <p>Clarity before complexity. Capacity before scale. Human authority throughout.</p>
     <p style="margin-top: 20px; font-size: 13px; color: #666;">You can <a href="https://kingdomsolutionsai.com/entrepreneur-assessment">retake the assessment</a> as your business evolves.</p>
