@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Link } from "wouter";
 
-const media = import.meta.glob("../fast-track-promo.mp4", { eager: true, query: "?url", import: "default" });
-const videoUrl = media["../fast-track-promo.mp4"] as string | undefined;
+const media = import.meta.glob("../fast-track-promo optimized for website.mp4", { eager: true, query: "?url", import: "default" });
+const videoUrl = media["../fast-track-promo optimized for website.mp4"] as string | undefined;
 export const FAST_TRACK_CALL = "https://calendly.com/tabitha-kingdomsolutionsai/business-fast-track-strategy-call";
 
 export function FastTrackPromo() {
