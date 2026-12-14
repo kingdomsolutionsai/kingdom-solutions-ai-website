@@ -89,7 +89,7 @@ export default function Home() {
             <h2 className="font-display text-3xl sm:text-4xl text-charcoal mb-5">Business Strategy Office Hours with Tabitha Rector</h2>
             <p className="font-body text-charcoal-light leading-relaxed mb-4">Need help with one business decision, your offer, sales, or what to do next? Bring your question to a private, focused 30-minute conversation.</p>
             <p className="font-body text-sm font-semibold text-charcoal mb-6">$97 per session · Tuesday–Thursday, 1–2 PM Eastern, subject to availability.</p>
-            <a href="https://www.linkedin.com/in/tabitha-rector-9a283717/" target="_blank" rel="noopener noreferrer" className={primaryBtn}>Visit my LinkedIn profile to book <ArrowRight size={15} /></a>
+            <a href="https://www.linkedin.com/in/tabitha-rector-9a283717/" target="_blank" rel="noopener noreferrer" className={primaryBtn}>Open LinkedIn and select “Get advice from me” <ArrowRight size={15} /></a>
           </div>
         </div>
       </section>
