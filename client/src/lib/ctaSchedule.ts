@@ -1,8 +1,8 @@
 export function getSiteCta() {
   return {
-    label: "Find Your Business Gap",
-    shortLabel: "Find Your Gap",
-    href: "/entrepreneur-assessment",
+    label: "Explore the Fast Track",
+    shortLabel: "Fast Track",
+    href: "/business-fast-track",
     external: false,
   };
 }

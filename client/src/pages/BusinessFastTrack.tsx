@@ -1,4 +1,4 @@
-import Q1WorkshopInvitation from "@/components/Q1WorkshopInvitation";
+import { FastTrackPromo, FAST_TRACK_CALL } from "@/components/FastTrackLaunch";
 import { RIGHT_ORDER_PROMISE } from "@shared/const";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import "@/styles/business-fast-track.css";
@@ -6,9 +6,9 @@ import "@/styles/business-fast-track.css";
 /**
  * 30-Day Business Fast Track™ landing page.
  * The next cohort is starting soon; dates are shared before enrollment.
- * Each cohort is limited to eight women.
+ * Cohort details are confirmed before enrollment.
  */
-const CALL_URL = "https://calendly.com/tabitha-kingdomsolutionsai/business-fast-track-strategy-call";
+const CALL_URL = FAST_TRACK_CALL;
 
 function useEnrollment() {
   return { href: CALL_URL, label: "Book a Fast Track Strategy Call" };
@@ -78,11 +78,11 @@ const FAQS = [
   { q: "Will I have a complete business in thirty days?", a: "You will have the essential decisions, offer, message, revenue path, and 90-day implementation plan your business needs. You will not be promised that every website, funnel, legal, operational, or automation component will be completed in thirty days." },
   { q: "How much time should I plan to protect each week?", a: "Plan for the weekly session plus focused implementation time. The work is intentionally prioritized so you can complete the right pieces without trying to build the entire business at once." },
   { q: "Is AI used in the program?", a: "Yes, where it genuinely supports clarity, research, drafting, and implementation. AI will not be positioned as the authority over your offer, values, client commitments, or business decisions. You remain the leader throughout." },
-  { q: "Is this a faith-rooted program?", a: "Yes. Kingdom Solutions Business & AI™ is faith-rooted, and I welcome Christian women who view business as a calling to steward wisely. We pair that conviction with practical business decisions and honest implementation. Enrollment is never presented as a measure of faith or a promise of financial results." },
+  { q: "Is this a faith-rooted program?", a: "Yes. Kingdom Solutions Business & AI™ is faith-rooted, and I welcome Christian women who view business as a calling to steward wisely. We pair that conviction with practical business decisions and honest implementation. Women of all faith backgrounds are welcome. Enrollment is never presented as a measure of faith or a promise of financial results." },
   { q: "How do I enroll?", a: "Start by booking a 30-minute Business Fast Track Strategy Call. We will look at where your business is today, what you most want settled in the next 30 days, and whether Fast Track is the right next step. If it is a fit, you will receive a private enrollment link and the confirmed cohort schedule before committing. The next cohort is starting soon." },
   { q: "What if week one does not give me clarity?", a: `That is what the Right Order Promise is for. ${RIGHT_ORDER_PROMISE} It is a service commitment, not a refund or money-back guarantee.` },
   { q: "Can I pay in more than one payment?", a: "Yes. You can pay in full or choose a payment plan. Your payment options are shared after your Strategy Call. A payment plan is a commitment to the full program price, as described in our Refund Policy." },
-  { q: "Is the seat guaranteed when I book a call?", a: "No. Each cohort is limited to eight women, and seats are confirmed in the order enrollment is completed. Booking a call does not hold a seat." },
+  { q: "Is the seat guaranteed when I book a call?", a: "No. Seats are confirmed in the order enrollment is completed. Booking a call does not hold a seat." },
   { q: "What if I am not sure the timing is right?", a: "Book the call anyway. You will leave knowing your next step, whether or not the Fast Track is the right fit for you now." },
 ];
 
@@ -107,10 +107,11 @@ export default function BusinessFastTrack() {
               Build your business <span className="gold">in the right order.</span>
             </h1>
             <p className="hero-copy">
-              A guided 30-day implementation experience for experienced Christian women ready to turn what they know
+              A faith-rooted, guided 30-day implementation experience for experienced women ready to turn what they know
               into a clear, buyer-ready business. Steward your experience and gifts with a focused offer, a message
-              people understand, and a practical revenue path for the next 90 days.
+              people understand, and a practical revenue path for the next 90 days. Women of all faith backgrounds are welcome.
             </p>
+            <p className="hero-copy">Your expertise. My business guidance. Clarity Pro™ as your strategic collaborator.</p>
             <div className="hero-actions">
               <Cta />
               <a className="button ghost" href="#program">See the 30-Day Plan</a>
@@ -121,12 +122,12 @@ export default function BusinessFastTrack() {
             <RightOrderPromiseNote dark />
           </div>
           <aside className="hero-card" aria-label="Program overview">
-            <span className="small">Starting soon • 8 women maximum • GET 2027 READY!</span>
+            <span className="small">Preparing for the January 2027 cohort</span>
             <h2>Focused implementation. Personal strategic guidance. A business you can explain and sell.</h2>
             <div className="proof-row">
               <div className="proof"><strong>30</strong><span>Focused days</span></div>
-              <div className="proof"><strong>8</strong><span>Women maximum</span></div>
-              <div className="proof"><strong>$1,997</strong><span>Investment</span></div>
+              <div className="proof"><strong>4</strong><span>Weekly sessions</span></div>
+              <div className="proof"><strong>90</strong><span>Day roadmap</span></div>
             </div>
             <ul className="checklist">
               <li>One clear client and valuable problem</li>
@@ -139,7 +140,7 @@ export default function BusinessFastTrack() {
         </div>
       </header>
 
-      <Q1WorkshopInvitation compact />
+      <FastTrackPromo />
 
       <section className="section-cream">
         <div className="shell recognition">
@@ -268,9 +269,9 @@ export default function BusinessFastTrack() {
           <div className="investment-card">
             <div className="kicker">Your investment</div>
             <h2>30-Day Business Fast Track™</h2>
-            <div className="price">$1,997</div>
+            <p className="seat-note">Investment and payment options are discussed privately on your Strategy Call.</p>
             <p className="seat-note">
-              Limited to eight women for personal strategic guidance and meaningful implementation support.
+              A focused small-group experience with personal strategic guidance and meaningful implementation support.
             </p>
             <div className="price-points">
               <span>Private kickoff</span>
