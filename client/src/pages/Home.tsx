@@ -1,4 +1,4 @@
-import Q1WorkshopInvitation from "@/components/Q1WorkshopInvitation";
+import { FastTrackPromo, BusinessReadinessCheck, FAST_TRACK_CALL } from "@/components/FastTrackLaunch";
 import { Link } from "wouter";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
 import { usePageMeta } from "@/hooks/usePageMeta";
@@ -39,8 +39,6 @@ export default function Home() {
   });
   const revealRef = useScrollReveal();
   const quarter = nextQuarterLabel();
-  // Show a secondary workshop invitation without displacing the Fast Track CTA.
-  // Automatically retire the November card when the live session begins.
   return (
     <div ref={revealRef}>
       {/* Hero */}
@@ -59,15 +57,15 @@ export default function Home() {
                 Turn your expertise into a clear business, built in the right order.
               </h1>
               <p className="font-body text-lg lg:text-xl text-charcoal-light leading-[1.7] max-w-2xl mb-12 fade-up">
-                Whether you are moving from a corporate career into consulting or refining a service business, your experience deserves an offer people understand, trust, and buy from. The 30-Day Business Fast Track™ helps you clarify your offer, message, and path to clients. Practical AI increases your capacity while you stay in charge.
+                Whether you are moving from a corporate career into consulting or refining a service business, you do not have to figure it all out alone. The 30-Day Business Fast Track™ brings together personal business guidance and practical AI to help you build a clear offer, message, and path to clients.
               </p>
+              <p className="font-display text-xl sm:text-2xl text-gold mb-8 fade-up">Your expertise. My business guidance. Clarity Pro™ as your strategic collaborator.</p>
+              <p className="font-body text-base text-charcoal-light mb-8 fade-up">My approach is rooted in my Christian faith and a conviction that what God has placed in our hands deserves wise stewardship. Women of all faith backgrounds are welcome.</p>
               <div className="flex flex-col sm:flex-row items-start gap-5 fade-up">
                 <Link href="/business-fast-track" className={primaryBtn}>
                   Explore the 30-Day Business Fast Track™ <ArrowRight size={15} />
                 </Link>
-                <Link href="/entrepreneur-assessment" className={secondaryLink}>
-                  Not sure where to start? Take the free assessment <ArrowRight size={14} />
-                </Link>
+                <a href={FAST_TRACK_CALL} className={secondaryLink}>Book a Strategy Call <ArrowRight size={14} /></a>
               </div>
               <p className="font-body text-[0.8rem] text-charcoal/50 mt-4 fade-up">
                 A guided 30-day build for your next stage. Start {quarter} with a clearer plan.
@@ -81,7 +79,8 @@ export default function Home() {
         <div className="gold-hairline" />
       </div>
 
-      <Q1WorkshopInvitation />
+      <FastTrackPromo />
+      <BusinessReadinessCheck />
 
       {/* Context line */}
       <section className="py-24 lg:py-32 bg-cream">
@@ -177,7 +176,7 @@ export default function Home() {
               </h3>
               <div className="w-10 h-[1px] bg-gold/50 mb-6" />
               <p className="font-body text-sm text-charcoal-light leading-[1.8] mb-10">
-                A private 1:1 positioning session for women who need a clear niche, a strong offer, a distinct business voice, and messaging people understand.
+                An AI-powered strategic collaborator to help you organize your thinking, clarify your niche and offer, and strengthen your message. You remain in charge of your decisions. Guided support options are available.
               </p>
               <Link href="/clarity-pro" className={textLink}>
                 Explore Clarity Pro™ <ArrowRight size={14} />
@@ -193,7 +192,7 @@ export default function Home() {
               </h3>
               <div className="w-10 h-[1px] bg-gold/50 mb-6" />
               <p className="font-body text-sm text-charcoal-light leading-[1.8] mb-10">
-                Thirty days of guided work to build in the right order: one clear offer, a message people understand, and a revenue path for your next 90 days. Every enrollment starts with a Strategy Call. When your offer is clear, the Lead Generator & Qualifier can support prospect research and lead qualification as part of your outreach.
+                Thirty days of guided work to build in the right order: one clear offer, a message people understand, and a revenue path for your next 90 days. Every enrollment starts with a Strategy Call. You work with Tabitha’s guidance and Clarity Pro™ as your strategic collaborator.
               </p>
               <p className="font-body text-[0.8rem] text-charcoal-light leading-[1.7] border-l-2 border-gold/50 pl-4 -mt-4 mb-10">
                 <span className="font-semibold text-charcoal">The Right Order Promise.</span> {RIGHT_ORDER_PROMISE}
@@ -212,7 +211,7 @@ export default function Home() {
               </h3>
               <div className="w-10 h-[1px] bg-gold/50 mb-6" />
               <p className="font-body text-sm text-charcoal-light leading-[1.8] mb-6">
-                Human-authorized support around inbox, calendar, CRM, follow-up, and meeting prep, so the business stops depending on you holding every thread.
+                A human-authorized AI approach to operational support. Constance™ is being refined; explore the Capacity Leak Audit™ to identify the systems your business needs next.
               </p>
               <p className="font-body text-sm text-charcoal-light leading-[1.8] mb-10">
                 Not sure where your operations are leaking?{" "}
@@ -240,7 +239,7 @@ export default function Home() {
         <div className="max-w-[1400px] mx-auto px-6 lg:px-10">
           <div className="border-2 border-gold/40 bg-cream px-8 py-14 lg:px-16 lg:py-20 relative fade-up">
             <span className="absolute -top-3 left-8 lg:left-16 bg-gold text-charcoal font-body text-[0.65rem] font-semibold tracking-[0.14em] uppercase px-4 py-1.5">
-              Premier Program
+              Faith & Leadership
             </span>
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
               <div className="lg:col-span-7">
