@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "wouter";
+import posterUrl from "../download.jpg";
 
 const media = import.meta.glob("../fast-track-promo optimized for website.mp4", { eager: true, query: "?url", import: "default" });
 const videoUrl = media["../fast-track-promo optimized for website.mp4"] as string | undefined;
@@ -66,7 +67,7 @@ export function FastTrackPromo() {
         <p className="editorial-label mb-4">A personal invitation from Tabitha</p>
         <h2 id="fast-track-promo-title" className="font-display text-3xl sm:text-4xl text-charcoal mb-5">You don't have to build it alone.</h2>
         <div className="relative">
-          <video ref={playerRef} className="block w-full aspect-video bg-black border border-gold/40" controls muted={muted} playsInline preload="metadata" onVolumeChange={event => setMuted(event.currentTarget.muted)} aria-label="Tabitha Rector introduces the 30-Day Business Fast Track" src={videoUrl}>
+          <video ref={playerRef} className="block w-full aspect-video bg-black border border-gold/40" controls muted={muted} playsInline preload="metadata" poster={posterUrl} onVolumeChange={event => setMuted(event.currentTarget.muted)} aria-label="Tabitha Rector introduces the 30-Day Business Fast Track" src={videoUrl}>
             Your browser does not support this video.
           </video>
           {muted && (
