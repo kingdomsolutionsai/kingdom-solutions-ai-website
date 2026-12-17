@@ -16,6 +16,7 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { publicProcedure, router } from "./_core/trpc";
 import { escapeHtml, sendBrevoEmail } from "./brevo";
+import { EVERGREEN_LIST, requestMarketingConsent } from "./marketingDoi";
 
 const BREVO_API = "https://api.brevo.com/v3";
 const FOLDER = "KSAI Video Experiences";
@@ -210,11 +211,11 @@ export const videoExperienceRouter = router({
     if (!readyToWatch()) {
       throw new TRPCError({ code: "PRECONDITION_FAILED", message: "The video is not yet available. Please check back soon." });
     }
-    if (input.companyUrl) return { success: true };
+    if (input.companyUrl) return { success: true, marketingStatus: "not_requested" as const };
     const now = Date.now();
     // Avoid repeated transactional-email blasts. Harmless across restarts.
     const key = input.email.toLowerCase();
-    if ((lastRequest.get(key) ?? 0) > now - COOLDOWN_MS) return { success: true };
+    if ((lastRequest.get(key) ?? 0) > now - COOLDOWN_MS) return { success: true, marketingStatus: input.marketingConsent ? "check_inbox" as const : "not_requested" as const };
     // Never allow the browser to choose a malicious confirmation-link host.
     const baseUrl = "https://www.kingdomsolutionsai.com";
     const ticket = issueTicket({
@@ -229,13 +230,13 @@ export const videoExperienceRouter = router({
       subject: "Confirm your Build in the Right Order™ video access",
       htmlContent: `
         <div style="background:#111114;color:#f8f4eb;padding:36px 30px;font-family:Arial,sans-serif;max-width:560px;margin:auto">
-          <p style="color:#c9a358;font-size:12px;letter-spacing:2px">KINGDOM SOLUTIONS AI™</p>
+          <p style="color:#c9a358;font-size:12px;letter-spacing:2px">KINGDOM SOLUTIONS BUSINESS &amp; AI™</p>
           <h1 style="font-size:28px;font-weight:500;line-height:1.25">Your private learning experience</h1>
           <p>Hi ${escapeHtml(input.firstName)},</p>
           <p>Thank you for requesting <strong>Build in the Right Order™</strong>. Confirm your email to watch the selected teaching experience from my October 20 webinar.</p>
           <p style="margin:34px 0"><a href="${link}" style="display:inline-block;background:#c9a358;color:#111114;padding:15px 22px;text-decoration:none;font-weight:bold">Confirm and watch</a></p>
           <p style="font-size:13px;color:#d5caba">Your link is valid for 14 days. If you did not request it, simply ignore this email.</p>
-          <p style="border-top:1px solid #76643f;padding-top:20px;font-size:13px">Tabitha Rector · Kingdom Solutions AI™</p>
+          <p style="border-top:1px solid #76643f;padding-top:20px;font-size:13px">Tabitha Rector · Kingdom Solutions Business &amp; AI™</p>
         </div>`,
     });
     if (!sent) {
@@ -243,7 +244,8 @@ export const videoExperienceRouter = router({
       throw new TRPCError({ code: "INTERNAL_SERVER_ERROR",
         message: "We couldn't send your access email. Please try again shortly." });
     }
-    return { success: true };
+    const marketingStatus = await requestMarketingConsent({ ...input, listId: EVERGREEN_LIST });
+    return { success: true, marketingStatus };
   }),
   redeemAccess: publicProcedure.input(z.object({
     ticket: z.string().min(20).max(4096),
