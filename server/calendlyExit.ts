@@ -15,6 +15,13 @@ const WEBHOOK_URL = `https://www.kingdomsolutionsai.com${WEBHOOK_PATH}`;
 const CALENDLY = "https://api.calendly.com";
 const MAX_AGE_SECONDS = 5 * 60;
 
+/** The webhook signing key is derived from the access token, so only one secret is stored. */
+export function signingKey(): string {
+  if (process.env.CALENDLY_SIGNING_KEY) return process.env.CALENDLY_SIGNING_KEY;
+  const token = process.env.CALENDLY_TOKEN;
+  return token ? crypto.createHmac("sha256", token).update("ksai-calendly-webhook-signing").digest("hex") : "";
+}
+
 export function verifyCalendlySignature(rawBody: string, header: string | undefined, key: string, nowSeconds = Math.floor(Date.now() / 1000)): boolean {
   if (!header || !key) return false;
   const parts = Object.fromEntries(header.split(",").map((p) => p.trim().split("=") as [string, string]));
@@ -47,7 +54,7 @@ export async function addToBookedList(email: string): Promise<boolean> {
 type BookingPayload = { event?: string; payload?: { email?: string; scheduled_event?: { event_type?: string } } };
 
 export async function handleCalendlyWebhook(req: Request & { rawBody?: Buffer }, res: Response) {
-  const key = process.env.CALENDLY_SIGNING_KEY || "";
+  const key = signingKey();
   const raw = req.rawBody?.toString("utf8") ?? "";
   if (!verifyCalendlySignature(raw, req.get("Calendly-Webhook-Signature"), key)) {
     res.status(401).json({ ok: false });
@@ -80,7 +87,7 @@ async function calendly(path: string, init: RequestInit = {}) {
  */
 export async function setUpCalendlyExit(): Promise<void> {
   if (isRenderPreview() || process.env.NODE_ENV !== "production") return;
-  if (!process.env.CALENDLY_TOKEN || !process.env.CALENDLY_SIGNING_KEY) {
+  if (!process.env.CALENDLY_TOKEN) {
     console.warn("[Calendly exit] Not configured; skipping.");
     return;
   }
@@ -98,7 +105,7 @@ export async function setUpCalendlyExit(): Promise<void> {
           organization: me.current_organization,
           user: me.uri,
           scope: "user",
-          signing_key: process.env.CALENDLY_SIGNING_KEY,
+          signing_key: signingKey(),
         }),
       });
       console.log("[Calendly exit] Booking notification registered.");
