@@ -299,6 +299,18 @@ export const formsRouter = router({
             notes: `Assessment version: Four Gaps v1. Priority: ${label}. Other areas: ${result.secondaryGaps.join(", ") || "None flagged"}. Structure focus: ${result.structureType || "Not primary"}. Recommended next step: ${result.recommendation.label}. Scores (out of 9): ${JSON.stringify(result.scores)}. Requested result email. Optional marketing confirmation requested: ${input.marketingConsent ? "Yes" : "No"}. Not evidence of confirmed consent.`,
           }),
         ]);
+      // A missing result email must never be silent: alert the owner so she
+      // can send the result by hand. (Preview guards still apply.)
+      if (!participantNotified) {
+        console.warn(`[Assessment] Result email not accepted for delivery (${label}).`);
+        await sendBrevoEmail({
+          to: OWNER,
+          subject: `Action needed: result email not delivered | ${input.firstName} (${label})`,
+          htmlContent: `<p>The Readiness Check result email to <strong>${escapeHtml(input.email)}</strong> was not accepted for delivery.</p><p>Result: <strong>${escapeHtml(label)}</strong>. Her result still showed on the page. Please send it by hand or reply to her.</p>`,
+          replyToEmail: input.email,
+          replyToName: input.firstName,
+        });
+      }
       const marketingStatus = await requestMarketingConsent({ ...input, listId: listForAssessment(result) });
       return {
         success: true,
