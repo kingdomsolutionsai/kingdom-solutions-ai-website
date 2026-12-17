@@ -1,5 +1,6 @@
 import type { AssessmentResult } from "../shared/entrepreneurAssessment";
 import type { MarketingStatus } from "../shared/marketingConsent";
+import { isRenderPreview, permitsPreviewEmail, siteOrigin } from "./previewSafety";
 
 const BASE = "https://api.brevo.com/v3";
 const DOI_TEMPLATE = 312;
@@ -35,6 +36,11 @@ export async function requestMarketingConsent(input: {
   if (!apiKey || process.env.MARKETING_DOI_ENABLED !== "true") return "unavailable";
   if (![33, 34, 35, 36, 37, EVERGREEN_LIST].includes(input.listId)) return "unavailable";
   const email = input.email.trim().toLowerCase();
+  if (!permitsPreviewEmail(email)) return "unavailable";
+  // The live evergreen series must not receive preview traffic.
+  if (isRenderPreview() && input.listId === EVERGREEN_LIST) return "unavailable";
+  const origin = siteOrigin();
+  if (!origin) return "unavailable";
   const now = Date.now();
   // In-process duplicate guard. Not a replacement for edge rate limiting.
   if ((pending.get(email) || 0) > now) return "check_inbox";
@@ -63,7 +69,7 @@ export async function requestMarketingConsent(input: {
         email,
         includeListIds: [input.listId],
         templateId: DOI_TEMPLATE,
-        redirectionUrl: "https://www.kingdomsolutionsai.com/subscribe-confirmed",
+        redirectionUrl: `${origin}/subscribe-confirmed`,
         ...(attributes ? { attributes } : {}),
       }),
     });
