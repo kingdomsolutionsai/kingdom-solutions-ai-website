@@ -55,6 +55,7 @@ describe("forms.submitCapacityLeakAudit", () => {
       participantNotified: true,
       filedWithConstance: false,
       auditGenerated: false,
+      marketingStatus: "not_requested",
     });
   });
 
@@ -81,6 +82,7 @@ describe("forms.submitCapacityLeakAudit", () => {
       participantNotified: true,
       filedWithConstance: false,
       auditGenerated: true,
+      marketingStatus: "not_requested",
     });
   });
 
