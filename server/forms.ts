@@ -31,7 +31,8 @@ export const formsRouter = router({
       z.object({
         firstName: z.string().min(1),
         lastName: z.string().min(1),
-        email: z.string().email(),
+        email: z.string().trim().email().max(254),
+        marketingConsent: z.boolean().default(false),
         role: z.string().optional(),
         company: z.string().optional(),
         challenge: z.string().optional(),
@@ -81,10 +82,11 @@ export const formsRouter = router({
         email: input.email,
         source: "Capacity Leak Audit",
         stage: "New Lead",
-        notes: buildCapacityLeakAuditNotes(input),
+        notes: `${buildCapacityLeakAuditNotes(input)}. Optional marketing confirmation requested: ${input.marketingConsent ? "Yes" : "No"}. Not evidence of confirmed consent.`,
       });
 
-      return { success: true, notified, participantNotified, filedWithConstance, auditGenerated };
+      const marketingStatus = await requestMarketingConsent({ ...input, listId: EVERGREEN_LIST });
+      return { success: true, notified, participantNotified, filedWithConstance, auditGenerated, marketingStatus };
     }),
 
   submitClarityProIntake: publicProcedure
