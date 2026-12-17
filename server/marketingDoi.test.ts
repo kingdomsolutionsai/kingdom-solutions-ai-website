@@ -12,6 +12,7 @@ describe("Optional business marketing consent", () => {
     vi.stubGlobal("fetch", fetchMock);
     vi.stubEnv("BREVO_API_KEY", "test-only");
     vi.stubEnv("MARKETING_DOI_ENABLED", "true");
+    vi.stubEnv("IS_PULL_REQUEST", "false");
   });
   afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
@@ -53,6 +54,20 @@ describe("Optional business marketing consent", () => {
     // A repeated submission cannot send another confirmation during the cooldown.
     expect(await requestMarketingConsent(lead)).toBe("check_inbox");
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+  it("permits only the configured test address and inactive gap list in Render previews", async () => {
+    vi.stubEnv("IS_PULL_REQUEST", "true");
+    vi.stubEnv("RENDER_EXTERNAL_URL", "https://test-preview.onrender.com");
+    const lead = input();
+    vi.stubEnv("FUNNEL_PREVIEW_TEST_EMAIL", "");
+    expect(await requestMarketingConsent(lead)).toBe("unavailable");
+    vi.stubEnv("FUNNEL_PREVIEW_TEST_EMAIL", lead.email);
+    expect(await requestMarketingConsent({ ...lead, listId: 43 })).toBe("unavailable");
+    expect(await requestMarketingConsent(input())).toBe("unavailable");
+    expect(fetchMock).not.toHaveBeenCalled();
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 404 })).mockResolvedValueOnce(new Response(null, { status: 201 }));
+    expect(await requestMarketingConsent(lead)).toBe("check_inbox");
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body).redirectionUrl).toBe("https://test-preview.onrender.com/subscribe-confirmed");
   });
   it("fails closed when the contact lookup fails", async () => {
     fetchMock.mockResolvedValueOnce(new Response(null, { status: 403 }));
