@@ -17,11 +17,11 @@ import { TRPCError } from "@trpc/server";
 import { publicProcedure, router } from "./_core/trpc";
 import { escapeHtml, sendBrevoEmail } from "./brevo";
 import { EVERGREEN_LIST, requestMarketingConsent } from "./marketingDoi";
+import { isRenderPreview, siteOrigin } from "./previewSafety";
 
 const BREVO_API = "https://api.brevo.com/v3";
 const FOLDER = "KSAI Video Experiences";
 const VERIFIED_LIST = "KSAI Video Experience: Verified Access";
-const OPT_IN_LIST = "KSAI Video Experience: Optional Updates";
 const EXPIRY_MS = 14 * 24 * 60 * 60 * 1000;
 const COOLDOWN_MS = 45 * 1000;
 const VIDEO_FILENAME = "Build_In_Right_Order_Website_Approved.mp4";
@@ -179,9 +179,10 @@ async function ensureList(name: string, folderId: number): Promise<number> {
 }
 
 async function recordVerifiedAccess(data: TicketData): Promise<void> {
+  if (isRenderPreview()) return;
   const folderId = await ensureFolder();
   const listIds = [await ensureList(VERIFIED_LIST, folderId)];
-  if (data.marketingConsent) listIds.push(await ensureList(OPT_IN_LIST, folderId));
+  // Only the separate Brevo DOI confirmation can enroll marketing subscribers.
   const attrs = await brevo<{ attributes: { name: string }[] }>("GET", "/contacts/attributes");
   if (!attrs.attributes?.some(a => a.name.toUpperCase() === "VIDEO_SOURCE")) {
     try {
@@ -217,7 +218,8 @@ export const videoExperienceRouter = router({
     const key = input.email.toLowerCase();
     if ((lastRequest.get(key) ?? 0) > now - COOLDOWN_MS) return { success: true, marketingStatus: input.marketingConsent ? "check_inbox" as const : "not_requested" as const };
     // Never allow the browser to choose a malicious confirmation-link host.
-    const baseUrl = "https://www.kingdomsolutionsai.com";
+    const baseUrl = siteOrigin();
+    if (!baseUrl) throw new TRPCError({ code: "PRECONDITION_FAILED", message: "Email access is temporarily unavailable." });
     const ticket = issueTicket({
       v: 1, firstName: input.firstName, email: key,
       source: input.source.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 60) || "website",
