@@ -38,7 +38,7 @@ export async function requestMarketingConsent(input: {
   const now = Date.now();
   // In-process duplicate guard. Not a replacement for edge rate limiting.
   if ((pending.get(email) || 0) > now) return "check_inbox";
-  for (const [key, until] of pending) if (until <= now) pending.delete(key);
+  pending.forEach((until, key) => { if (until <= now) pending.delete(key); });
   if (pending.size >= 10000) return "unavailable";
   pending.set(email, now + COOLDOWN_MS);
   const headers = { "api-key": apiKey, "Content-Type": "application/json", Accept: "application/json" };
