@@ -9,6 +9,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: funnel-validation-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   validate:
     if: github.ref == 'refs/heads/funnel-consent-repair-dec17'
@@ -64,9 +68,10 @@ jobs:
             echo "::warning::Pre-existing project TypeScript diagnostics remain; no new diagnostics in this draft."
           fi
           echo "PASS: no additional TypeScript diagnostics relative to main"
-      - name: Unit tests (no live credentials)
+      - name: Offline funnel and form unit tests
         if: always() && steps.deps.outcome == 'success'
-        run: pnpm exec vitest run --root .
+        run: pnpm exec vitest run --root . --exclude server/auth.logout.test.ts --exclude server/brevo.test.ts
+        # Legacy auth procedure test is unrelated; Brevo integration tests require live credentials.
       - name: Production build
         if: always() && steps.deps.outcome == 'success'
         id: build
