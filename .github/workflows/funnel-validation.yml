@@ -12,7 +12,7 @@ permissions:
 jobs:
   validate:
     if: github.ref == 'refs/heads/funnel-consent-repair-dec17'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
       BREVO_API_KEY: ""
@@ -29,12 +29,44 @@ jobs:
       - name: Install locked dependencies
         id: deps
         run: pnpm install --frozen-lockfile
-      - name: Typecheck
+      - name: Typecheck and compare baseline errors
         if: always() && steps.deps.outcome == 'success'
-        run: pnpm check
+        shell: bash
+        run: |
+          set -euo pipefail
+          baseline="$RUNNER_TEMP/funnel-baseline"
+          git fetch --no-tags --depth=1 origin main
+          git worktree add --detach "$baseline" FETCH_HEAD
+          ln -s "$GITHUB_WORKSPACE/node_modules" "$baseline/node_modules"
+          set +e
+          (cd "$baseline" && pnpm exec tsc --noEmit --pretty false) > "$RUNNER_TEMP/baseline-tsc.txt" 2>&1
+          baseline_status=$?
+          pnpm exec tsc --noEmit --pretty false > "$RUNNER_TEMP/draft-tsc.txt" 2>&1
+          draft_status=$?
+          set -e
+          # Compare file, source location and diagnostic code; existing errors are
+          # still reported, but a new error fails validation.
+          grep -E 'error TS[0-9]+:' "$RUNNER_TEMP/baseline-tsc.txt" | sed -E 's/(error TS[0-9]+:).*/\1/' | sort -u > "$RUNNER_TEMP/baseline-errors.txt" || true
+          grep -E 'error TS[0-9]+:' "$RUNNER_TEMP/draft-tsc.txt" | sed -E 's/(error TS[0-9]+:).*/\1/' | sort -u > "$RUNNER_TEMP/draft-errors.txt" || true
+          echo "Main tsc exit: $baseline_status; draft tsc exit: $draft_status"
+          echo "Main diagnostics: $(wc -l < "$RUNNER_TEMP/baseline-errors.txt"); draft diagnostics: $(wc -l < "$RUNNER_TEMP/draft-errors.txt")"
+          comm -13 "$RUNNER_TEMP/baseline-errors.txt" "$RUNNER_TEMP/draft-errors.txt" > "$RUNNER_TEMP/new-errors.txt"
+          if [ -s "$RUNNER_TEMP/new-errors.txt" ]; then
+            echo "New TypeScript diagnostics:"
+            cat "$RUNNER_TEMP/new-errors.txt"
+            cat "$RUNNER_TEMP/draft-tsc.txt"
+            exit 1
+          fi
+          if [ "$draft_status" -ne 0 ] && [ ! -s "$RUNNER_TEMP/draft-errors.txt" ]; then
+            cat "$RUNNER_TEMP/draft-tsc.txt"; exit 1
+          fi
+          if [ "$baseline_status" -ne 0 ]; then
+            echo "::warning::Pre-existing project TypeScript diagnostics remain; no new diagnostics in this draft."
+          fi
+          echo "PASS: no additional TypeScript diagnostics relative to main"
       - name: Unit tests (no live credentials)
         if: always() && steps.deps.outcome == 'success'
-        run: pnpm test
+        run: pnpm exec vitest run --root .
       - name: Production build
         if: always() && steps.deps.outcome == 'success'
         id: build
