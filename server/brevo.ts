@@ -14,6 +14,7 @@
 
 import { assessmentResultLabel, type AssessmentResult } from "../shared/entrepreneurAssessment";
 import { nextQuarterLabel } from "../shared/const";
+import { permitsPreviewEmail } from "./previewSafety";
 
 const BREVO_API_URL = "https://api.brevo.com/v3/smtp/email";
 const SENDER = { email: "tabitha@kingdomsolutionsai.com", name: "Kingdom Solutions Business & AI" };
@@ -37,6 +38,7 @@ interface SendBrevoEmailOptions {
 }
 
 export async function sendBrevoEmail(options: SendBrevoEmailOptions): Promise<boolean> {
+  if (!permitsPreviewEmail(options.to.email)) return false;
   const apiKey = process.env.BREVO_API_KEY;
   if (!apiKey) {
     console.warn("[Brevo] BREVO_API_KEY not configured — skipping email send.");
