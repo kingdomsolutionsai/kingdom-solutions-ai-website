@@ -110,6 +110,13 @@ jobs:
             assert.ok(box && box.x >= -2 && box.x + box.width <= page.viewportSize().width + 2, label + ' checkbox fits viewport');
             console.log('PASS: ' + label + ' optional email consent');
           }
+          async function checkHandbookForm(page, label) {
+            await page.getByRole('button', {name: 'Send my Handbook'}).waitFor({state:'visible'});
+            assert.equal(await page.getByRole('checkbox').count(), 0, label + ' Handbook form states the email trade instead of a checkbox');
+            assert.ok(await page.getByText(/send your Handbook along with practical business-building emails/i).isVisible(), label + ' discloses the emails');
+            assert.ok(await page.getByText(/unsubscribe anytime/i).isVisible(), label + ' mentions unsubscribing');
+            console.log('PASS: ' + label + ' Handbook disclosure');
+          }
           (async () => {
             const browser = await chromium.launch({headless:true});
             try {
@@ -125,16 +132,25 @@ jobs:
                 const free = page.locator('#free-handbook');
                 await free.waitFor({state:'visible'});
                 assert.ok(await page.locator('a[href="#free-handbook"]').count());
-                await checkForm(page, 'Home ' + viewport.width);
+                await checkHandbookForm(page, 'Home ' + viewport.width);
                 await page.goto(origin + '/handbook');
-                await checkForm(page,'Handbook ' + viewport.width);
+                await checkHandbookForm(page, 'Handbook ' + viewport.width);
                 await page.getByLabel('First name', {exact:true}).fill('Isolated Smoke Test');
                 await page.getByLabel('Email', {exact:true}).fill('qa@example.invalid');
-                await page.getByRole('button',{name:'Get my free Handbook'}).click();
-                await page.getByRole('link',{name:'Download the Right-Order Handbook'}).waitFor({state:'visible'});
-                const pdf = await page.request.get(origin + '/assets/handbook.pdf');
+                await page.getByRole('button',{name:'Send my Handbook'}).click();
+                // No email credentials here, so the backup path reports the failure and alerts the owner.
+                await page.getByText(/couldn't send your Handbook/i).waitFor({state:'visible'});
+                assert.equal(await page.locator('a[href$=".pdf"]').count(), 0, 'Handbook file must not be linked before delivery');
+                const old = await page.request.get(origin + '/assets/handbook.pdf', {maxRedirects: 0});
+                assert.equal(old.status(), 301, 'Old public Handbook address must redirect');
+                await page.goto(origin + '/handbook-download');
+                const link = page.getByRole('link',{name:'Download the Right-Order Handbook'});
+                await link.waitFor({state:'visible'});
+                assert.ok(/noindex/.test(await page.locator('meta[name=robots]').getAttribute('content')), 'Download page must be noindexed');
+                const pdf = await page.request.get(origin + await link.getAttribute('href'));
                 assert.ok(pdf.ok() && (await pdf.body()).subarray(0,4).toString() === '%PDF', 'Handbook PDF must serve a real PDF');
-                console.log('PASS: Handbook available without marketing consent at ' + viewport.width);
+                assert.ok(/noindex/.test(pdf.headers()['x-robots-tag'] || ''), 'Handbook PDF must be kept out of search');
+                console.log('PASS: Handbook confirmation flow and file protection at ' + viewport.width);
                 await page.goto(origin + '/entrepreneur-assessment');
                 await page.getByRole('button',{name:'Find My Gap'}).click();
                 for (let i=1;i<=13;i++) {

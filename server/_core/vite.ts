@@ -1,3 +1,4 @@
+import { LEGACY_HANDBOOK_PDF_PATH } from "../../shared/handbook";
 import express, { type Express } from "express";
 import fs from "fs";
 import { type Server } from "http";
@@ -68,7 +69,15 @@ export function serveStatic(app: Express) {
 
   // Serve static assets but exclude index.html so all page routes
   // go through our SEO metadata injection handler below
-  app.use(express.static(distPath, { index: false }));
+  // The old public Handbook address now points to the signup page.
+  app.get(LEGACY_HANDBOOK_PDF_PATH, (_req, res) => res.redirect(301, "/handbook"));
+  app.use(express.static(distPath, {
+    index: false,
+    // Keep downloadable files out of search results.
+    setHeaders: (res, filePath) => {
+      if (filePath.toLowerCase().endsWith(".pdf")) res.setHeader("X-Robots-Tag", "noindex, nofollow");
+    },
+  }));
 
   // All page requests (including /) go through SEO injection or 404 handling
   app.use("*", (req, res) => {

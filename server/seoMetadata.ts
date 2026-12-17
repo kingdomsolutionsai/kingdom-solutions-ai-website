@@ -253,6 +253,34 @@ const ROUTE_METADATA: Record<string, PageMeta> = {
     twitterDescription: "A practical guide to the systems and sequence behind a clear, compliant, revenue-ready business.",
     twitterImage: `${BASE_URL}/assets/ksai-logo-transparent-400_82fa1f46.png`,
   },
+  "/handbook-download": {
+    title: "Your Right-Order Business Starter Handbook™ | Kingdom Solutions Business & AI™",
+    description: "Download your Right-Order Business Starter Handbook™.",
+    canonicalUrl: `${BASE_URL}/handbook`,
+    ogTitle: "The Right-Order Business Starter Handbook™ | Kingdom Solutions Business & AI™",
+    ogDescription: "A practical guide to the systems and sequence behind a clear, compliant, revenue-ready business.",
+    ogUrl: `${BASE_URL}/handbook`,
+    ogType: "website",
+    ogImage: `${BASE_URL}/assets/ksai-logo-transparent-400_82fa1f46.png`,
+    twitterCard: "summary",
+    twitterTitle: "The Right-Order Business Starter Handbook™ | Kingdom Solutions Business & AI™",
+    twitterDescription: "A practical guide to the systems and sequence behind a clear, compliant, revenue-ready business.",
+    twitterImage: `${BASE_URL}/assets/ksai-logo-transparent-400_82fa1f46.png`,
+  },
+  "/subscribe-confirmed": {
+    title: "Email Confirmed | Kingdom Solutions Business & AI™",
+    description: "Thank you for confirming your business emails from Kingdom Solutions Business & AI™.",
+    canonicalUrl: `${BASE_URL}/`,
+    ogTitle: "Kingdom Solutions Business & AI™",
+    ogDescription: "Practical business-building guidance for experienced women.",
+    ogUrl: `${BASE_URL}/`,
+    ogType: "website",
+    ogImage: `${BASE_URL}/assets/ksai-logo-transparent-400_82fa1f46.png`,
+    twitterCard: "summary",
+    twitterTitle: "Kingdom Solutions Business & AI™",
+    twitterDescription: "Practical business-building guidance for experienced women.",
+    twitterImage: `${BASE_URL}/assets/ksai-logo-transparent-400_82fa1f46.png`,
+  },
   "/entrepreneur-assessment": {
     title: "Entrepreneur Next Step™ Assessment | Find Your Business Gap",
     description:
@@ -413,7 +441,7 @@ export function injectSeoMetadata(html: string, requestUrl: string): string {
   );
 
   // Keep private, token-gated viewing pages out of search results.
-  if (path === "/video-experience/watch") {
+  if (path === "/video-experience/watch" || path === "/handbook-download" || path === "/subscribe-confirmed") {
     html = html.replace(/<\/head>/, '    <meta name="robots" content="noindex, nofollow" />\n  </head>');
   }
 

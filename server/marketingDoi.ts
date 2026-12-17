@@ -21,20 +21,24 @@ export function listForAssessment(result: Pick<AssessmentResult, "primaryGap" | 
 }
 
 /**
- * A resource request alone is not permission. Brevo sends the separate opt-in
- * email and adds the contact to the selected list only after confirmation.
- * The launch switch stays off until the template and workflow are verified.
+ * Detailed outcome of a confirmation request.
+ * - sent: Brevo accepted the request and will email the confirmation link.
+ * - pending: a confirmation was requested for this address minutes ago.
+ * - already_subscribed: she is already on a business list or is a client.
+ * - not_eligible: she unsubscribed earlier; we never re-subscribe her.
+ * - unavailable: switched off, misconfigured, or Brevo failed.
  */
-export async function requestMarketingConsent(input: {
-  email: string;
-  firstName: string;
-  marketingConsent: boolean;
-  listId: number;
-}): Promise<MarketingStatus> {
-  if (input.marketingConsent !== true) return "not_requested";
+export type DoiOutcome = "sent" | "pending" | "already_subscribed" | "not_eligible" | "unavailable";
+
+export async function requestDoi(
+  input: { email: string; firstName: string; listId: number },
+  options: { templateId?: number; redirectPath?: string } = {},
+): Promise<DoiOutcome> {
   const apiKey = process.env.BREVO_API_KEY;
   if (!apiKey || process.env.MARKETING_DOI_ENABLED !== "true") return "unavailable";
   if (![33, 34, 35, 36, 37, EVERGREEN_LIST].includes(input.listId)) return "unavailable";
+  const templateId = options.templateId ?? DOI_TEMPLATE;
+  if (!Number.isInteger(templateId) || templateId <= 0) return "unavailable";
   const email = input.email.trim().toLowerCase();
   if (!permitsPreviewEmail(email)) return "unavailable";
   // The live evergreen series must not receive preview traffic.
@@ -43,7 +47,7 @@ export async function requestMarketingConsent(input: {
   if (!origin) return "unavailable";
   const now = Date.now();
   // In-process duplicate guard. Not a replacement for edge rate limiting.
-  if ((pending.get(email) || 0) > now) return "check_inbox";
+  if ((pending.get(email) || 0) > now) return "pending";
   pending.forEach((until, key) => { if (until <= now) pending.delete(key); });
   if (pending.size >= 10000) return "unavailable";
   pending.set(email, now + COOLDOWN_MS);
@@ -56,7 +60,8 @@ export async function requestMarketingConsent(input: {
     if (contact.ok) {
       const data = await contact.json() as { emailBlacklisted?: boolean; listIds?: number[]; attributes?: Record<string, unknown> };
       if (!Array.isArray(data.listIds) || typeof data.emailBlacklisted !== "boolean") throw new Error("Incomplete contact response");
-      if (data.emailBlacklisted || data.listIds.some((id) => EXCLUDED_LISTS.has(id))) return "check_inbox";
+      if (data.emailBlacklisted) { pending.delete(email); return "not_eligible"; }
+      if (data.listIds.some((id) => EXCLUDED_LISTS.has(id))) { pending.delete(email); return "already_subscribed"; }
       if (!data.attributes?.FIRSTNAME) attributes = { FIRSTNAME: input.firstName };
     } else if (contact.status === 404) {
       attributes = { FIRSTNAME: input.firstName };
@@ -68,8 +73,8 @@ export async function requestMarketingConsent(input: {
       body: JSON.stringify({
         email,
         includeListIds: [input.listId],
-        templateId: DOI_TEMPLATE,
-        redirectionUrl: `${origin}/subscribe-confirmed`,
+        templateId,
+        redirectionUrl: `${origin}${options.redirectPath ?? "/subscribe-confirmed"}`,
         ...(attributes ? { attributes } : {}),
       }),
     });
@@ -78,10 +83,26 @@ export async function requestMarketingConsent(input: {
       pending.delete(email);
       return "unavailable";
     }
-    return "check_inbox";
+    return "sent";
   } catch {
     pending.delete(email);
     console.warn("[Marketing DOI] Confirmation request unavailable.");
     return "unavailable";
   }
+}
+
+/**
+ * A resource request alone is not permission. Brevo sends the separate opt-in
+ * email and adds the contact to the selected list only after confirmation.
+ * The launch switch stays off until the template and workflow are verified.
+ */
+export async function requestMarketingConsent(input: {
+  email: string;
+  firstName: string;
+  marketingConsent: boolean;
+  listId: number;
+}): Promise<MarketingStatus> {
+  if (input.marketingConsent !== true) return "not_requested";
+  const outcome = await requestDoi(input);
+  return outcome === "unavailable" ? "unavailable" : "check_inbox";
 }
