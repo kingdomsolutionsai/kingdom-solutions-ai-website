@@ -2,6 +2,7 @@ import { useScrollReveal } from "@/hooks/useScrollReveal";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { ArrowRight, RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { BUSINESS_EMAIL_CONSENT, marketingStatusMessage } from "@shared/marketingConsent";
 import { trpc } from "@/lib/trpc";
 import {
   ASSESSMENT_QUESTIONS,
@@ -34,7 +35,7 @@ export default function EntrepreneurAssessment() {
   const [screen, setScreen] = useState<Screen>("landing");
   const [i, setI] = useState(0);
   const [answers, setAnswers] = useState<AssessmentAnswers>({});
-  const [form, setForm] = useState({ firstName: "", email: "" });
+  const [form, setForm] = useState({ firstName: "", email: "", marketingConsent: false });
   const [result, setResult] = useState<AssessmentResult | null>(null);
   const submitMutation = trpc.forms.submitAssessmentRequest.useMutation({
     onSuccess: (data) => setResult(data.result),
@@ -59,6 +60,7 @@ export default function EntrepreneurAssessment() {
     submitMutation.mutate({
       firstName: form.firstName.trim(),
       email: form.email.trim(),
+      marketingConsent: form.marketingConsent,
       answers,
     });
   };
@@ -68,7 +70,7 @@ export default function EntrepreneurAssessment() {
     setI(0);
     setAnswers({});
     setResult(null);
-    setForm({ firstName: "", email: "" });
+    setForm({ firstName: "", email: "", marketingConsent: false });
     submitMutation.reset();
   };
 
@@ -282,13 +284,18 @@ export default function EntrepreneurAssessment() {
                   placeholder="your@email.com"
                 />
               </div>
+              <label className="flex items-start gap-3 font-body text-sm text-charcoal-light leading-relaxed">
+                <input type="checkbox" className="mt-1 shrink-0 accent-[#8c6927]" checked={form.marketingConsent}
+                  onChange={(e) => setForm({ ...form, marketingConsent: e.target.checked })} />
+                <span>{BUSINESS_EMAIL_CONSENT} (Optional)</span>
+              </label>
               <button type="submit" className={`${buttonClass} w-full`}>
                 Show My Result <ArrowRight size={16} aria-hidden="true" />
               </button>
               <p className="font-body text-xs text-charcoal-light leading-relaxed">
                 We use these details to deliver your result and recommend an
-                appropriate next step. This form does not subscribe you to a
-                marketing sequence. Read our{" "}
+                appropriate next step. Your result is yours whether or not you
+                subscribe. Optional business emails require separate confirmation. Read our{" "}
                 <a href="/privacy" className="underline underline-offset-4">
                   Privacy Policy
                 </a>
@@ -444,6 +451,9 @@ export default function EntrepreneurAssessment() {
                 : submitMutation.data?.participantNotified
                   ? `Your email copy was accepted for delivery to ${form.email}. If it does not arrive, check your spam or promotions folder.`
                   : "We could not confirm delivery of your email copy. Your complete result is above; please save or print this page."}
+              {form.marketingConsent && !submitMutation.isPending && (
+                <p className="mt-3">{marketingStatusMessage(submitMutation.data?.marketingStatus ?? "unavailable")}</p>
+              )}
             </div>
             <p className="font-body text-sm text-charcoal-light mb-6">
               Clarity before complexity. Capacity before scale. Human authority
