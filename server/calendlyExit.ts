@@ -76,7 +76,7 @@ async function calendly(path: string, init: RequestInit = {}) {
     headers: { Authorization: `Bearer ${process.env.CALENDLY_TOKEN}`, "Content-Type": "application/json" },
     signal: AbortSignal.timeout(10000),
   });
-  if (!response.ok) throw new Error(`Calendly ${response.status}`);
+  if (!response.ok) throw new Error(`Calendly ${response.status} on ${(init.method || "GET")} ${path.replace(CALENDLY, "").split("?")[0]}`);
   return response.json() as Promise<any>;
 }
 
@@ -91,8 +91,14 @@ export async function setUpCalendlyExit(): Promise<void> {
     console.warn("[Calendly exit] Not configured; skipping.");
     return;
   }
+  let me: any;
   try {
-    const me = (await calendly("/users/me")).resource;
+    me = (await calendly("/users/me")).resource;
+  } catch (error) {
+    console.warn("[Calendly exit] Setup failed:", error instanceof Error ? error.message : "unknown");
+    return;
+  }
+  try {
     const scope = `organization=${encodeURIComponent(me.current_organization)}&user=${encodeURIComponent(me.uri)}&scope=user`;
     const subs = await calendly(`/webhook_subscriptions?${scope}&count=100`);
     const exists = (subs.collection || []).some((s: any) => s.callback_url === WEBHOOK_URL && s.state === "active");
@@ -109,7 +115,13 @@ export async function setUpCalendlyExit(): Promise<void> {
         }),
       });
       console.log("[Calendly exit] Booking notification registered.");
+    } else {
+      console.log("[Calendly exit] Booking notification already registered.");
     }
+  } catch (error) {
+    console.warn("[Calendly exit] Webhook setup failed:", error instanceof Error ? error.message : "unknown");
+  }
+  try {
     const events = await calendly(`/scheduled_events?user=${encodeURIComponent(me.uri)}&status=active&min_start_time=${encodeURIComponent(new Date().toISOString())}&count=100`);
     let added = 0;
     for (const event of events.collection || []) {
@@ -121,6 +133,6 @@ export async function setUpCalendlyExit(): Promise<void> {
     }
     console.log(`[Calendly exit] Upcoming Fast Track bookings synced: ${added}`);
   } catch (error) {
-    console.warn("[Calendly exit] Setup failed:", error instanceof Error ? error.message : "unknown");
+    console.warn("[Calendly exit] Booking sync failed:", error instanceof Error ? error.message : "unknown");
   }
 }
