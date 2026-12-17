@@ -19,6 +19,8 @@
  * failure is logged but never blocks the visitor's email confirmation.
  */
 
+import { isRenderPreview } from "./previewSafety";
+
 const CONSTANCE_LEAD_URL = "https://constance.onrender.com/lead";
 
 interface LeadPayload {
@@ -30,6 +32,7 @@ interface LeadPayload {
 }
 
 export async function fileLeadWithConstance(payload: LeadPayload): Promise<boolean> {
+  if (isRenderPreview()) return false;
   const secret = process.env.CONSTANCE_LEAD_SECRET;
   if (!secret) {
     console.warn("[Constance] CONSTANCE_LEAD_SECRET not configured — skipping Pipeline lead filing.");
