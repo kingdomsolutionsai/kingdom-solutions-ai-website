@@ -22,8 +22,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
-        with:
-          version: 10.4.1
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -97,6 +95,8 @@ jobs:
                 await page.getByLabel('Email', {exact:true}).fill('qa@example.invalid');
                 await page.getByRole('button',{name:'Get my free Handbook'}).click();
                 await page.getByRole('link',{name:'Download the Right-Order Handbook'}).waitFor({state:'visible'});
+                const pdf = await page.request.get(origin + '/assets/handbook.pdf');
+                assert.ok(pdf.ok() && (await pdf.body()).subarray(0,4).toString() === '%PDF', 'Handbook PDF must serve a real PDF');
                 console.log('PASS: Handbook available without marketing consent at ' + viewport.width);
                 await page.goto(origin + '/entrepreneur-assessment');
                 await page.getByRole('button',{name:'Find My Gap'}).click();
