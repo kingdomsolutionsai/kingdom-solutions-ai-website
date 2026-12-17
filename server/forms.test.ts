@@ -55,6 +55,7 @@ describe("forms.submitCapacityLeakAudit", () => {
       participantNotified: true,
       filedWithConstance: false,
       auditGenerated: false,
+      marketingStatus: "not_requested",
     });
   });
 
@@ -81,6 +82,7 @@ describe("forms.submitCapacityLeakAudit", () => {
       participantNotified: true,
       filedWithConstance: false,
       auditGenerated: true,
+      marketingStatus: "not_requested",
     });
   });
 
@@ -215,5 +217,42 @@ describe("Brevo Email Formatting", () => {
     expect(html).toContain("mark@example.com");
     expect(html).toContain("Partnership inquiry");
     expect(html).toContain("I would like to discuss a partnership.");
+  });
+});
+
+describe("forms.submitAssessmentRequest", () => {
+  const audienceAnswers = {
+    context: 1, directionBuyer: 2, directionProblem: 2, directionOffer: 2,
+    offerMessage: 2, offerScope: 2, offerEvidence: 2,
+    audienceReach: 1, audienceFit: 1, audienceConversations: 1,
+    structureWorkflow: 2, structureFollowup: 2, structureTools: 2,
+  };
+
+  it("emails the same result the page shows", async () => {
+    const mock = vi.mocked(sendBrevoEmail);
+    mock.mockClear();
+    const caller = appRouter.createCaller(createPublicContext());
+    const res = await caller.forms.submitAssessmentRequest({
+      firstName: "Test", email: "test@example.com", answers: audienceAnswers,
+    });
+    expect(res.result.primaryGap).toBe("Audience");
+    const subjects = mock.mock.calls.map((c) => c[0].subject);
+    expect(subjects).toContain("Test, your next business priority: Audience Gap");
+    expect(subjects.some((s) => s.startsWith("Action needed"))).toBe(false);
+  });
+
+  it("alerts the owner when the result email is not accepted", async () => {
+    const mock = vi.mocked(sendBrevoEmail);
+    mock.mockClear();
+    mock.mockImplementation(async (o) => !o.subject.includes("your next business priority"));
+    const caller = appRouter.createCaller(createPublicContext());
+    const res = await caller.forms.submitAssessmentRequest({
+      firstName: "Test", email: "test@example.com", answers: audienceAnswers,
+    });
+    mock.mockResolvedValue(true);
+    expect(res.participantNotified).toBe(false);
+    const alert = mock.mock.calls.find((c) => c[0].subject.startsWith("Action needed"));
+    expect(alert?.[0].to.email).toBe("tabitha@kingdomsolutionsai.com");
+    expect(alert?.[0].subject).toContain("Audience Gap");
   });
 });

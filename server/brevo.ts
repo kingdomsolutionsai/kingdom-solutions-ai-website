@@ -14,9 +14,10 @@
 
 import { assessmentResultLabel, type AssessmentResult } from "../shared/entrepreneurAssessment";
 import { nextQuarterLabel } from "../shared/const";
+import { permitsPreviewEmail } from "./previewSafety";
 
 const BREVO_API_URL = "https://api.brevo.com/v3/smtp/email";
-const SENDER = { email: "tabitha@kingdomsolutionsai.com", name: "Kingdom Solutions AI" };
+const SENDER = { email: "tabitha@kingdomsolutionsai.com", name: "Kingdom Solutions Business & AI" };
 
 export function escapeHtml(value: string | undefined | null): string {
   if (!value) return "";
@@ -37,6 +38,7 @@ interface SendBrevoEmailOptions {
 }
 
 export async function sendBrevoEmail(options: SendBrevoEmailOptions): Promise<boolean> {
+  if (!permitsPreviewEmail(options.to.email)) return false;
   const apiKey = process.env.BREVO_API_KEY;
   if (!apiKey) {
     console.warn("[Brevo] BREVO_API_KEY not configured — skipping email send.");
@@ -82,7 +84,7 @@ function emailWrapper(bodyHtml: string): string {
   return `
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #1a1a1a;">
       ${bodyHtml}
-      <p style="margin-top: 32px; font-size: 12px; color: #888;">Kingdom Solutions AI™ · kingdomsolutionsai.com</p>
+      <p style="margin-top: 32px; font-size: 12px; color: #888;">Kingdom Solutions Business &amp; AI™ · kingdomsolutionsai.com</p>
     </div>
   `;
 }

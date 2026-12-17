@@ -3,8 +3,8 @@ import { usePageMeta } from "@/hooks/usePageMeta";
 
 export default function Privacy() {
   usePageMeta({
-    title: "Privacy Policy & Data Boundaries — Kingdom Solutions AI™",
-    description: "How Kingdom Solutions AI™ protects your data, respects your boundaries, and maintains ethical AI practices. Clear data handling, no selling, no unauthorized sharing.",
+    title: "Privacy Policy & Data Boundaries. Kingdom Solutions Business & AI™",
+    description: "How Kingdom Solutions Business & AI™ protects your data, respects your boundaries, and maintains ethical AI practices. Clear data handling, no selling, no unauthorized sharing.",
     canonicalUrl: "https://kingdomsolutionsai.com/privacy",
     ogImage: "https://kingdomsolutionsai.com/assets/ksai-logo-transparent-400_82fa1f46.png",
   });
@@ -21,7 +21,7 @@ export default function Privacy() {
               Privacy Policy & Data Boundaries
             </h1>
             <p className="font-body text-lg text-charcoal-light leading-relaxed">
-              Kingdom Solutions AI™ is committed to responsible AI use, data privacy, and clear boundaries in how information is handled across our systems.
+              Kingdom Solutions Business & AI™ is committed to responsible AI use, data privacy, and clear boundaries in how information is handled across our systems.
             </p>
           </div>
         </div>
@@ -38,10 +38,10 @@ export default function Privacy() {
               </h2>
               <div className="space-y-4 font-body text-base text-charcoal-light leading-relaxed">
                 <p>
-                  We believe that AI should serve leaders — not surveil them. Every system we build is designed with privacy, consent, and ethical boundaries at the foundation.
+                  We believe that AI should serve leaders, not surveil them. Every system we build is designed with privacy, consent, and ethical boundaries at the foundation.
                 </p>
                 <p>
-                  Kingdom Solutions AI™ does not sell, share, or monetize your personal data. Information you provide through our forms, audits, and consultations is used exclusively to serve you.
+                  Kingdom Solutions Business & AI™ does not sell, share, or monetize your personal data. Information you provide through our forms, audits, and consultations is used exclusively to serve you.
                 </p>
               </div>
             </div>
@@ -52,7 +52,7 @@ export default function Privacy() {
                 What We Collect
               </h2>
               <div className="space-y-4 font-body text-base text-charcoal-light leading-relaxed">
-                <p>When you interact with Kingdom Solutions AI™, we may collect:</p>
+                <p>When you interact with Kingdom Solutions Business & AI™, we may collect:</p>
                 <div className="space-y-2 pl-6">
                   <p>• Name and email address (provided through forms)</p>
                   <p>• Role and company information (provided voluntarily)</p>
@@ -73,6 +73,7 @@ export default function Privacy() {
                 <div className="space-y-2 pl-6">
                   <p>• Personalize your audit results and recommendations</p>
                   <p>• Communicate with you about services and next steps</p>
+                  <p>• Send optional business-building emails, resources and occasional offers only after you request and confirm them by email. You can unsubscribe at any time. We use Brevo to deliver emails and manage confirmation and unsubscribe preferences.</p>
                   <p>• Deliver the systems and support you have engaged</p>
                   <p>• Improve our services and client experience</p>
                 </div>
@@ -146,7 +147,7 @@ export default function Privacy() {
               </h2>
               <div className="space-y-4 font-body text-base text-charcoal-light leading-relaxed">
                 <p>
-                  Kingdom Solutions AI™ may use third-party services (such as email delivery, scheduling, and analytics) to operate our business. These services are selected for their privacy practices and are bound by their own privacy policies.
+                  Kingdom Solutions Business & AI™ may use third-party services (such as email delivery, scheduling, and analytics) to operate our business. These services are selected for their privacy practices and are bound by their own privacy policies.
                 </p>
               </div>
             </div>

@@ -1,36 +1,19 @@
 import { Link } from "wouter";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
 import { usePageMeta } from "@/hooks/usePageMeta";
-import { ArrowRight, Download } from "lucide-react";
-import { useState } from "react";
-import { trpc } from "@/lib/trpc";
-
-const HANDBOOK_PDF = "/assets/handbook.pdf";
+import { ArrowRight } from "lucide-react";
+import HandbookSignup from "@/components/HandbookSignup";
 
 export default function Handbook() {
   usePageMeta({
-    title: "The Right-Order Business Starter Handbook™ | Kingdom Solutions AI™",
+    title: "The Right-Order Business Starter Handbook™ | Kingdom Solutions Business & AI™",
     description:
-      "Get the free Right-Order Business Starter Handbook™—a practical guide to building a clear, compliant, revenue-ready business without the overwhelm.",
+      "Get the free Right-Order Business Starter Handbook™, a practical guide to building a clear, compliant, revenue-ready business without the overwhelm.",
     canonicalUrl: "https://www.kingdomsolutionsai.com/handbook",
     ogImage: "https://www.kingdomsolutionsai.com/assets/ksai-logo-transparent-400_82fa1f46.png",
   });
 
   const revealRef = useScrollReveal();
-  const [formData, setFormData] = useState({ firstName: "", email: "" });
-  const [submitted, setSubmitted] = useState(false);
-
-  const submitMutation = trpc.forms.submitHandbookRequest.useMutation({
-    onSuccess: () => setSubmitted(true),
-    // Never trap the reader — if the backend hiccups, still reveal the download.
-    onError: () => setSubmitted(true),
-  });
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    submitMutation.mutate(formData);
-  };
-
   return (
     <div ref={revealRef}>
       {/* Hero */}
@@ -39,7 +22,7 @@ export default function Handbook() {
           <div className="max-w-3xl mx-auto text-center fade-up">
             <img
               src="/assets/ksai-logo-transparent-400_82fa1f46.png"
-              alt="Kingdom Solutions AI™"
+              alt="Kingdom Solutions Business & AI™"
               className="w-16 h-16 mx-auto mb-6"
             />
             <p className="editorial-label mb-6">Free Business-Building Resource</p>
@@ -89,12 +72,12 @@ export default function Handbook() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-10 fade-up">
               {[
-                { num: "01", title: "The Eight Systems", desc: "The systems every healthy business needs—and how to tell which one is quietly limiting all the others." },
-                { num: "02", title: "The Correct Start Order", desc: "From founder readiness to customer validation, offer design, and paid proof—so you build in the right sequence." },
-                { num: "03", title: "Legal, Tax & Protection", desc: "Structure, EIN, licensing, banking, insurance, contracts, copyright, and trademarks—explained plainly." },
+                { num: "01", title: "The Eight Systems", desc: "The systems every healthy business needs, and how to tell which one is quietly limiting all the others." },
+                { num: "02", title: "The Correct Start Order", desc: "From founder readiness to customer validation, offer design, and paid proof, so you build in the right sequence." },
+                { num: "03", title: "Legal, Tax & Protection", desc: "Structure, EIN, licensing, banking, insurance, contracts, copyright, and trademarks, explained plainly." },
                 { num: "04", title: "The Revenue Engine", desc: "A minimum launch kit, a simple pipeline, a pressure-free sales process, and a referral loop that compounds." },
                 { num: "05", title: "Operating Rhythms", desc: "A daily command center plus weekly, monthly, quarterly, and annual reviews that guide action, not anxiety." },
-                { num: "06", title: "Using AI Wisely", desc: "One tool at a time, human authority retained, data protected—automating only what's already proven." },
+                { num: "06", title: "Using AI Wisely", desc: "One tool at a time, human authority retained, data protected, automating only what's already proven." },
               ].map((item) => (
                 <div key={item.num} className="flex gap-5">
                   <span className="font-display text-2xl font-light text-gold/40 shrink-0 w-8">{item.num}</span>
@@ -107,7 +90,7 @@ export default function Handbook() {
             </div>
 
             <p className="font-body text-sm text-charcoal-light text-center mt-14 max-w-2xl mx-auto fade-up">
-              Plus a practical <span className="text-charcoal font-medium">90-Day Fast-Track Roadmap</span>—clarity to
+              Plus a practical <span className="text-charcoal font-medium">90-Day Fast-Track Roadmap</span>: clarity to
               validation to paid proof to a repeatable engine.
             </p>
           </div>
@@ -120,78 +103,7 @@ export default function Handbook() {
       <section id="get-handbook" className="py-20 lg:py-28 bg-cream">
         <div className="container">
           <div className="max-w-xl mx-auto">
-            {!submitted ? (
-              <div className="fade-up">
-                <div className="text-center mb-10">
-                  <p className="editorial-label mb-4">Get Your Copy</p>
-                  <h2 className="font-display text-3xl font-medium text-charcoal mb-3">
-                    Send me the Right-Order Handbook
-                  </h2>
-                  <p className="font-body text-base text-charcoal-light">
-                    Enter your name and email—your copy arrives in your inbox,
-                    and downloads right here.
-                  </p>
-                </div>
-
-                <form onSubmit={handleSubmit} className="bg-card border border-taupe rounded-sm p-8 lg:p-10 space-y-5">
-                  <div>
-                    <label className="font-body text-sm font-medium text-charcoal mb-2 block">First Name</label>
-                    <input
-                      type="text"
-                      required
-                      value={formData.firstName}
-                      onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
-                      className="w-full px-4 py-3 bg-cream border border-taupe rounded-sm font-body text-sm text-charcoal focus:border-gold focus:ring-1 focus:ring-gold/30 outline-none transition-colors"
-                      placeholder="Your first name"
-                    />
-                  </div>
-                  <div>
-                    <label className="font-body text-sm font-medium text-charcoal mb-2 block">Email</label>
-                    <input
-                      type="email"
-                      required
-                      value={formData.email}
-                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      className="w-full px-4 py-3 bg-cream border border-taupe rounded-sm font-body text-sm text-charcoal focus:border-gold focus:ring-1 focus:ring-gold/30 outline-none transition-colors"
-                      placeholder="your@email.com"
-                    />
-                  </div>
-                  <button
-                    type="submit"
-                    disabled={submitMutation.isPending}
-                    className="w-full btn-gold rounded-sm disabled:opacity-60"
-                  >
-                    {submitMutation.isPending ? "Preparing your copy…" : "Send me the Right-Order Handbook"}
-                  </button>
-                  <p className="font-body text-xs text-charcoal-light text-center">
-                    Free. No spam. Unsubscribe anytime.
-                  </p>
-                </form>
-              </div>
-            ) : (
-              <div className="fade-up text-center bg-card border border-taupe rounded-sm p-10 lg:p-12">
-                <div className="w-12 h-12 rounded-full bg-gold/10 flex items-center justify-center mx-auto mb-6">
-                  <svg className="w-6 h-6 text-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                  </svg>
-                </div>
-                <h3 className="font-display text-2xl font-medium text-charcoal mb-3">
-                  Your Right-Order Handbook is on its way.
-                </h3>
-                <p className="font-body text-base text-charcoal-light leading-relaxed mb-8">
-                  Check your inbox for your copy—and you can download it right
-                  now below.
-                </p>
-                <a
-                  href={HANDBOOK_PDF}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-gold rounded-sm inline-flex items-center gap-2"
-                >
-                  <Download size={16} /> Download the Right-Order Handbook
-                </a>
-              </div>
-            )}
+            <HandbookSignup source="handbook" />
           </div>
         </div>
       </section>
@@ -221,7 +133,7 @@ export default function Handbook() {
               </h3>
               <p className="font-body text-sm text-warm-gray leading-relaxed mb-6">
                 Not sure what to do next? Find the Direction, Offer, Audience,
-                or Structure gap to close first—in about three minutes.
+                or Structure gap to close first, in about three minutes.
               </p>
               <span className="font-body text-sm text-gold inline-flex items-center gap-2 group-hover:gap-3 transition-all">
                 Find your gap <ArrowRight size={15} />
@@ -237,7 +149,7 @@ export default function Handbook() {
           <p className="font-body text-xs text-warm-gray text-center max-w-2xl mx-auto leading-relaxed">
             This handbook is educational and is not legal, tax, financial,
             insurance, or licensing advice. Requirements vary by location and
-            profession—confirm with qualified professionals and official
+            profession. Confirm with qualified professionals and official
             agencies before acting.
           </p>
         </div>

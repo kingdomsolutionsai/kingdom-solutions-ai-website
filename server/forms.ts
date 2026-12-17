@@ -2,6 +2,7 @@ import { z } from "zod";
 import { publicProcedure, router } from "./_core/trpc";
 import {
   sendBrevoEmail,
+  escapeHtml,
   formatCapacityLeakAuditEmail,
   formatCapacityLeakAuditParticipantEmail,
   formatCapacityLeakAuditResultsEmail,
@@ -17,6 +18,8 @@ import { buildCapacityLeakAuditNotes, fileLeadWithConstance } from "./constance"
 import { generateCapacityLeakAudit } from "./llm";
 import { calculateAssessment, assessmentResultLabel } from "../shared/entrepreneurAssessment";
 
+import { EVERGREEN_LIST, listForAssessment, requestMarketingConsent } from "./marketingDoi";
+
 const OWNER = { email: "tabitha@kingdomsolutionsai.com", name: "Tabitha Rector" };
 
 // Public URL of the hosted Handbook PDF (dropped into client/public/assets/).
@@ -28,7 +31,8 @@ export const formsRouter = router({
       z.object({
         firstName: z.string().min(1),
         lastName: z.string().min(1),
-        email: z.string().email(),
+        email: z.string().trim().email().max(254),
+        marketingConsent: z.boolean().default(false),
         role: z.string().optional(),
         company: z.string().optional(),
         challenge: z.string().optional(),
@@ -78,10 +82,11 @@ export const formsRouter = router({
         email: input.email,
         source: "Capacity Leak Audit",
         stage: "New Lead",
-        notes: buildCapacityLeakAuditNotes(input),
+        notes: `${buildCapacityLeakAuditNotes(input)}. Optional marketing confirmation requested: ${input.marketingConsent ? "Yes" : "No"}. Not evidence of confirmed consent.`,
       });
 
-      return { success: true, notified, participantNotified, filedWithConstance, auditGenerated };
+      const marketingStatus = await requestMarketingConsent({ ...input, listId: EVERGREEN_LIST });
+      return { success: true, notified, participantNotified, filedWithConstance, auditGenerated, marketingStatus };
     }),
 
   submitClarityProIntake: publicProcedure
@@ -144,20 +149,22 @@ export const formsRouter = router({
   submitHandbookRequest: publicProcedure
     .input(
       z.object({
-        firstName: z.string().min(1),
-        email: z.string().email(),
+        firstName: z.string().trim().min(1).max(100),
+        email: z.string().trim().email().max(254),
+        marketingConsent: z.boolean().default(false),
+        source: z.enum(["handbook", "homepage"]).default("handbook"),
       })
     )
     .mutation(async ({ input }) => {
       // 1. Notify Tabitha of the new handbook lead.
       const notified = await sendBrevoEmail({
         to: OWNER,
-        subject: "New Handbook Download — Kingdom Solutions AI™",
+        subject: "New Handbook Download | Kingdom Solutions Business & AI™",
         htmlContent: `
           <div style="font-family: Georgia, serif; color: #10100f; line-height: 1.6;">
             <h2 style="color: #8c6927;">New Handbook Download</h2>
-            <p><strong>Name:</strong> ${input.firstName}</p>
-            <p><strong>Email:</strong> ${input.email}</p>
+            <p><strong>Name:</strong> ${escapeHtml(input.firstName)}</p>
+            <p><strong>Email:</strong> ${escapeHtml(input.email)}</p>
             <p>Filed to the pipeline as source "Handbook".</p>
           </div>
         `,
@@ -171,7 +178,7 @@ export const formsRouter = router({
         subject: "Your Right-Order Business Starter Handbook is ready",
         htmlContent: `
           <div style="font-family: Georgia, serif; color: #10100f; line-height: 1.7; max-width: 560px; margin: 0 auto;">
-            <p style="font-size: 18px;">Hi ${input.firstName},</p>
+            <p style="font-size: 18px;">Hi ${escapeHtml(input.firstName)},</p>
             <p>Thank you for requesting <em>The Right-Order Business Starter Handbook™</em>. Here is your copy:</p>
             <p style="text-align: center; margin: 32px 0;">
               <a href="${HANDBOOK_URL}"
@@ -179,12 +186,12 @@ export const formsRouter = router({
                 Download the Right-Order Handbook
               </a>
             </p>
-            <p>This handbook walks you through moving from expertise and vision to a clear, compliant, revenue-ready business — in the right order, without the overwhelm.</p>
+            <p>This handbook walks you through moving from expertise and vision to a clear, compliant, revenue-ready business, in the right order, without the overwhelm.</p>
             <p style="margin-top: 28px;">When you are ready for what comes next, you can find your current stage and your next right step through our resources at
               <a href="https://kingdomsolutionsai.com" style="color: #8c6927;">kingdomsolutionsai.com</a>.
             </p>
             <p style="margin-top: 28px; color: #6e685f; font-family: Arial, sans-serif; font-size: 13px;">
-              Kingdom Solutions AI™<br/>
+              Kingdom Solutions Business & AI™<br/>
               Clarity · Alignment · Leverage · Legacy
             </p>
           </div>
@@ -198,10 +205,11 @@ export const formsRouter = router({
         email: input.email,
         source: "Handbook",
         stage: "New Lead",
-        notes: "Requested the free Right-Order Business Starter Handbook via the /handbook landing page.",
+        notes: `Requested the free Right-Order Business Starter Handbook via ${input.source}. Optional marketing confirmation requested: ${input.marketingConsent ? "Yes" : "No"}. Not evidence of confirmed consent.`,
       });
 
-            return { success: true, notified, participantNotified, filedWithConstance };
+      const marketingStatus = await requestMarketingConsent({ ...input, listId: EVERGREEN_LIST });
+      return { success: true, notified, participantNotified, filedWithConstance, marketingStatus };
     }),   
   submitVictorsCircleApplication: publicProcedure
     .input(
@@ -241,7 +249,7 @@ export const formsRouter = router({
   // ---------------------------------------------------------------------------
   // Calculate the Four Gaps result from validated answers on the server.
   // The browser shows the same shared result without waiting for email.
-  // Submission requests a result copy, not a marketing subscription.
+  // Result delivery is independent of the optional double-opt-in request.
   // ---------------------------------------------------------------------------
   submitAssessmentRequest: publicProcedure
     .input(
@@ -249,6 +257,7 @@ export const formsRouter = router({
         .object({
           firstName: z.string().trim().min(1).max(100),
           email: z.string().trim().email().max(254),
+          marketingConsent: z.boolean().default(false),
           answers: z
             .record(z.string(), z.number().int().min(0).max(3))
             .refine((answers) => {
@@ -269,7 +278,7 @@ export const formsRouter = router({
         await Promise.all([
           sendBrevoEmail({
             to: OWNER,
-            subject: `Entrepreneur Assessment — ${input.firstName} (${label})`,
+            subject: `Entrepreneur Readiness Check | ${input.firstName} (${label})`,
             htmlContent: formatAssessmentEmail({ ...input, result }),
             replyToEmail: input.email,
             replyToName: input.firstName,
@@ -287,12 +296,26 @@ export const formsRouter = router({
             email: input.email,
             source: "Entrepreneur Assessment",
             stage: "New Lead",
-            notes: `Assessment version: Four Gaps v1. Priority: ${label}. Other areas: ${result.secondaryGaps.join(", ") || "None flagged"}. Structure focus: ${result.structureType || "Not primary"}. Recommended next step: ${result.recommendation.label}. Scores (out of 9): ${JSON.stringify(result.scores)}. Requested result email only; no marketing subscription created.`,
+            notes: `Assessment version: Four Gaps v1. Priority: ${label}. Other areas: ${result.secondaryGaps.join(", ") || "None flagged"}. Structure focus: ${result.structureType || "Not primary"}. Recommended next step: ${result.recommendation.label}. Scores (out of 9): ${JSON.stringify(result.scores)}. Requested result email. Optional marketing confirmation requested: ${input.marketingConsent ? "Yes" : "No"}. Not evidence of confirmed consent.`,
           }),
         ]);
+      // A missing result email must never be silent: alert the owner so she
+      // can send the result by hand. (Preview guards still apply.)
+      if (!participantNotified) {
+        console.warn(`[Assessment] Result email not accepted for delivery (${label}).`);
+        await sendBrevoEmail({
+          to: OWNER,
+          subject: `Action needed: result email not delivered | ${input.firstName} (${label})`,
+          htmlContent: `<p>The Readiness Check result email to <strong>${escapeHtml(input.email)}</strong> was not accepted for delivery.</p><p>Result: <strong>${escapeHtml(label)}</strong>. Her result still showed on the page. Please send it by hand or reply to her.</p>`,
+          replyToEmail: input.email,
+          replyToName: input.firstName,
+        });
+      }
+      const marketingStatus = await requestMarketingConsent({ ...input, listId: listForAssessment(result) });
       return {
         success: true,
         result,
+        marketingStatus,
         notified,
         participantNotified,
         filedWithConstance,

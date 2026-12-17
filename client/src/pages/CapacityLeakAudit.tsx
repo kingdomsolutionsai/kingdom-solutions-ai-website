@@ -2,6 +2,7 @@ import { Link } from "wouter";
 import { useState } from "react";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { trpc } from "@/lib/trpc";
+import { BUSINESS_EMAIL_CONSENT, marketingStatusMessage } from "@shared/marketingConsent";
 
 /**
  * Capacity Leak Audit™ — auto-routing diagnostic
@@ -96,6 +97,7 @@ export default function CapacityLeakAudit() {
     firstName: "",
     lastName: "",
     email: "",
+    marketingConsent: false,
     role: "",
     company: "",
     challenge: "",
@@ -235,6 +237,12 @@ export default function CapacityLeakAudit() {
               <input placeholder="Company / ministry (optional)" value={formData.company}
                 onChange={(e) => setFormData({ ...formData, company: e.target.value })} />
             </div>
+            <label className="flex items-start gap-3 text-sm leading-relaxed">
+              <input type="checkbox" className="mt-1 shrink-0 !p-0 accent-[#c9a358]" checked={formData.marketingConsent}
+                onChange={(e) => setFormData({ ...formData, marketingConsent: e.target.checked })} />
+              <span>{BUSINESS_EMAIL_CONSENT} (Optional)</span>
+            </label>
+            <p className="text-xs leading-relaxed text-[#bdb4a7]">Your audit is available without subscribing. Optional emails require separate confirmation. <Link href="/privacy" className="underline">Privacy Policy</Link></p>
             <button className="cla-cta cla-full" type="submit" disabled={submitMutation.isPending}>
               {submitMutation.isPending ? "Preparing your report…" : "See my Leak Report →"}
             </button>
@@ -247,6 +255,7 @@ export default function CapacityLeakAudit() {
         {/* RESULT */}
         {step === "result" && (
           <div className="cla-result">
+            {formData.marketingConsent && <p role="status" className="mb-5 text-sm leading-relaxed text-[#bdb4a7]">{marketingStatusMessage(submitMutation.data?.marketingStatus ?? "unavailable")}</p>}
             <div className="cla-verdict-label">Your primary leak</div>
             <div className="cla-verdict">
               {route === "call" ? (

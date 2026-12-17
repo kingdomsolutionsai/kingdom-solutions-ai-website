@@ -7,6 +7,7 @@ import { GAPS, GAP_DESCRIPTIONS, type Gap } from "@shared/entrepreneurAssessment
 import { RIGHT_ORDER_PROMISE, nextQuarterLabel } from "@shared/const";
 import { CLIENT_STORIES } from "@/lib/clientStories";
 import WarmConversationBundle from "@/components/WarmConversationBundle";
+import HandbookSignup from "@/components/HandbookSignup";
 
 /*
  * Home page, organized around the Four Gaps framework:
@@ -66,6 +67,7 @@ export default function Home() {
                   Explore the 30-Day Business Fast Track™ <ArrowRight size={15} />
                 </Link>
                 <a href={FAST_TRACK_CALL} className={secondaryLink}>Book a Strategy Call <ArrowRight size={14} /></a>
+                <a href="#free-handbook" className={secondaryLink}>Get the free Handbook <ArrowRight size={14} /></a>
               </div>
               <p className="font-body text-[0.8rem] text-charcoal/50 mt-4 fade-up">
                 A guided 30-day build for your next stage. Start {quarter} with a clearer plan.
@@ -81,6 +83,10 @@ export default function Home() {
 
       <FastTrackPromo />
       <BusinessReadinessCheck />
+
+      <section id="free-handbook" className="py-16 lg:py-24 bg-cream-dark scroll-mt-24">
+        <div className="max-w-xl mx-auto px-6"><HandbookSignup source="homepage" /></div>
+      </section>
 
       <section id="office-hours" className="py-16 lg:py-24 bg-cream">
         <div className="max-w-4xl mx-auto px-6">

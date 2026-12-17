@@ -1,0 +1,163 @@
+name: Isolated funnel validation
+
+on:
+  push:
+    branches:
+      - funnel-consent-repair-dec17
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: funnel-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    if: github.ref == 'refs/heads/funnel-consent-repair-dec17'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      BREVO_API_KEY: ""
+      MARKETING_DOI_ENABLED: "false"
+      CONSTANCE_LEAD_SECRET: ""
+      LLM_API_KEY: ""
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install locked dependencies
+        id: deps
+        run: pnpm install --frozen-lockfile
+      - name: Typecheck and compare baseline errors
+        if: always() && steps.deps.outcome == 'success'
+        shell: bash
+        run: |
+          set -euo pipefail
+          baseline="$RUNNER_TEMP/funnel-baseline"
+          git fetch --no-tags --depth=1 origin main
+          git worktree add --detach "$baseline" FETCH_HEAD
+          ln -s "$GITHUB_WORKSPACE/node_modules" "$baseline/node_modules"
+          set +e
+          (cd "$baseline" && pnpm exec tsc --noEmit --pretty false) > "$RUNNER_TEMP/baseline-tsc.txt" 2>&1
+          baseline_status=$?
+          pnpm exec tsc --noEmit --pretty false > "$RUNNER_TEMP/draft-tsc.txt" 2>&1
+          draft_status=$?
+          set -e
+          # Compare file, source location and diagnostic code; existing errors are
+          # still reported, but a new error fails validation.
+          grep -E 'error TS[0-9]+:' "$RUNNER_TEMP/baseline-tsc.txt" | sed -E 's/(error TS[0-9]+:).*/\1/' | sort -u > "$RUNNER_TEMP/baseline-errors.txt" || true
+          grep -E 'error TS[0-9]+:' "$RUNNER_TEMP/draft-tsc.txt" | sed -E 's/(error TS[0-9]+:).*/\1/' | sort -u > "$RUNNER_TEMP/draft-errors.txt" || true
+          echo "Main tsc exit: $baseline_status; draft tsc exit: $draft_status"
+          echo "Main diagnostics: $(wc -l < "$RUNNER_TEMP/baseline-errors.txt"); draft diagnostics: $(wc -l < "$RUNNER_TEMP/draft-errors.txt")"
+          comm -13 "$RUNNER_TEMP/baseline-errors.txt" "$RUNNER_TEMP/draft-errors.txt" > "$RUNNER_TEMP/new-errors.txt"
+          if [ -s "$RUNNER_TEMP/new-errors.txt" ]; then
+            echo "New TypeScript diagnostics:"
+            cat "$RUNNER_TEMP/new-errors.txt"
+            cat "$RUNNER_TEMP/draft-tsc.txt"
+            exit 1
+          fi
+          if [ "$draft_status" -ne 0 ] && [ ! -s "$RUNNER_TEMP/draft-errors.txt" ]; then
+            cat "$RUNNER_TEMP/draft-tsc.txt"; exit 1
+          fi
+          if [ "$baseline_status" -ne 0 ]; then
+            echo "::warning::Pre-existing project TypeScript diagnostics remain; no new diagnostics in this draft."
+          fi
+          echo "PASS: no additional TypeScript diagnostics relative to main"
+      - name: Offline funnel and form unit tests
+        if: always() && steps.deps.outcome == 'success'
+        run: pnpm exec vitest run --root . --exclude server/auth.logout.test.ts --exclude server/brevo.test.ts
+        # Legacy auth procedure test is unrelated; Brevo integration tests require live credentials.
+      - name: Production build
+        if: always() && steps.deps.outcome == 'success'
+        id: build
+        run: pnpm build
+      - name: Isolated desktop and mobile funnel smoke tests
+        if: always() && steps.build.outcome == 'success'
+        shell: bash
+        run: |
+          set -euo pipefail
+          # No production secrets, outbound contact, or public deployment.
+          export NODE_ENV=production PORT=3177
+          node dist/index.js > "$RUNNER_TEMP/funnel-server.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for i in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:3177/ >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:3177/ >/dev/null
+          npm install --no-audit --no-fund --prefix "$RUNNER_TEMP/funnel-browser" playwright@1.56.1
+          "$RUNNER_TEMP/funnel-browser/node_modules/.bin/playwright" install --with-deps chromium
+          NODE_PATH="$RUNNER_TEMP/funnel-browser/node_modules" node <<'JS'
+          const { chromium } = require('playwright');
+          const assert = require('node:assert/strict');
+          const origin = 'http://127.0.0.1:3177';
+          const consent = /practical business-building emails, resources and occasional offers/i;
+          async function checkForm(page, label) {
+            const checkbox = page.getByRole('checkbox', { name: consent });
+            await checkbox.waitFor({state:'visible'});
+            assert.equal(await checkbox.isChecked(), false, label + ' consent must default to unchecked');
+            assert.equal(await checkbox.getAttribute('required'), null, label + ' consent must be optional');
+            await checkbox.check();
+            assert.equal(await checkbox.isChecked(), true);
+            await checkbox.uncheck();
+            const box = await checkbox.boundingBox();
+            assert.ok(box && box.x >= -2 && box.x + box.width <= page.viewportSize().width + 2, label + ' checkbox fits viewport');
+            console.log('PASS: ' + label + ' optional email consent');
+          }
+          (async () => {
+            const browser = await chromium.launch({headless:true});
+            try {
+              for (const viewport of [{width:1440,height:900},{width:390,height:844}]) {
+                const context = await browser.newContext({viewport});
+                await context.route('**/*', route => {
+                  const url = route.request().url();
+                  return url.startsWith(origin + '/') || url.startsWith('data:') ? route.continue() : route.abort();
+                });
+                const page = await context.newPage();
+                page.setDefaultTimeout(10000);
+                await page.goto(origin + '/');
+                const free = page.locator('#free-handbook');
+                await free.waitFor({state:'visible'});
+                assert.ok(await page.locator('a[href="#free-handbook"]').count());
+                await checkForm(page, 'Home ' + viewport.width);
+                await page.goto(origin + '/handbook');
+                await checkForm(page,'Handbook ' + viewport.width);
+                await page.getByLabel('First name', {exact:true}).fill('Isolated Smoke Test');
+                await page.getByLabel('Email', {exact:true}).fill('qa@example.invalid');
+                await page.getByRole('button',{name:'Get my free Handbook'}).click();
+                await page.getByRole('link',{name:'Download the Right-Order Handbook'}).waitFor({state:'visible'});
+                const pdf = await page.request.get(origin + '/assets/handbook.pdf');
+                assert.ok(pdf.ok() && (await pdf.body()).subarray(0,4).toString() === '%PDF', 'Handbook PDF must serve a real PDF');
+                console.log('PASS: Handbook available without marketing consent at ' + viewport.width);
+                await page.goto(origin + '/entrepreneur-assessment');
+                await page.getByRole('button',{name:'Find My Gap'}).click();
+                for (let i=1;i<=13;i++) {
+                  await page.locator('[role=progressbar][aria-valuenow="'+i+'"]').waitFor();
+                  await page.locator('button[aria-pressed]').first().click();
+                }
+                await checkForm(page,'Readiness Check ' + viewport.width);
+                await page.getByLabel('First name',{exact:true}).fill('Isolated Smoke Test');
+                await page.getByLabel('Email',{exact:true}).fill('qa@example.invalid');
+                await page.getByRole('button',{name:'Show My Result'}).click();
+                await page.getByText(/Your recommended next step/i).first().waitFor({state:'visible'});
+                console.log('PASS: Readiness result available without marketing consent at ' + viewport.width);
+                await page.goto(origin + '/capacity-leak-audit');
+                await page.getByRole('button',{name:/Start the audit/i}).click();
+                for (let i=1;i<=6;i++) {
+                  await page.getByText('Question '+i+' of 6',{exact:true}).waitFor();
+                  await page.locator('.cla-opt').first().click();
+                }
+                await checkForm(page,'Capacity Leak Audit ' + viewport.width);
+                await page.goto(origin + '/video-experience');
+                await checkForm(page,'Free Video ' + viewport.width);
+                await context.close();
+              }
+            } finally { await browser.close(); }
+          })().catch(err=>{console.error(err);process.exitCode=1;});
+          JS

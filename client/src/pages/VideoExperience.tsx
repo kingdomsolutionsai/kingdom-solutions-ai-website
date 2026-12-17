@@ -3,12 +3,13 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, CheckCircle2, LockKeyhole, PlayCircle } from "lucide-react";
 import { trpc } from "@/lib/trpc";
 import { usePageMeta } from "@/hooks/usePageMeta";
+import { BUSINESS_EMAIL_CONSENT, marketingStatusMessage } from "@shared/marketingConsent";
 
 const mainButton = "inline-flex items-center justify-center gap-3 bg-[#c9a358] px-7 py-4 text-xs font-semibold uppercase tracking-[0.12em] text-[#111114] transition hover:bg-[#e0bc75] disabled:opacity-55";
 
 export default function VideoExperience() {
   usePageMeta({
-    title: "Build in the Right Order™ | Free Video Experience | Kingdom Solutions AI",
+    title: "Build in the Right Order™ | Free Video Experience | Kingdom Solutions Business & AI",
     description: "Watch a selected educational experience from Tabitha Rector's webinar and learn how to identify your business's next right step.",
     canonicalUrl: "https://www.kingdomsolutionsai.com/video-experience",
     ogImage: "https://www.kingdomsolutionsai.com/assets/ksai-logo-transparent-400_82fa1f46.png",
@@ -25,7 +26,7 @@ export default function VideoExperience() {
   return <div className="min-h-screen bg-[#101012] text-[#f6f2e9]">
     <section className="mx-auto grid max-w-6xl gap-12 px-6 pb-24 pt-36 lg:grid-cols-[1.2fr_0.8fr] lg:items-center lg:pt-44">
       <div>
-        <p className="mb-5 text-xs uppercase tracking-[0.22em] text-[#c9a358]">Kingdom Solutions AI™ · A sneak peek inside the Right-Order Method™</p>
+        <p className="mb-5 text-xs uppercase tracking-[0.22em] text-[#c9a358]">Kingdom Solutions Business & AI™ · A sneak peek inside the Right-Order Method™</p>
         <div className="mb-8 h-px w-20 bg-[#c9a358]" />
         <h1 className="font-display text-5xl leading-tight sm:text-6xl">You've been building your business. <em className="text-[#c9a358]">But have you been building it in the right order?</em></h1>
         <p className="mt-7 max-w-xl text-lg leading-relaxed text-[#dad2c4]">More effort, more platforms, and more tools won't always solve the problem that matters most. Discover how to identify where to begin, with clarity and human authority intact.</p>
@@ -38,6 +39,7 @@ export default function VideoExperience() {
           <h2 className="font-display text-3xl">Check your email.</h2>
           <p className="mt-5 leading-relaxed text-[#d9d2c7]">We sent a confirmation link to the address you entered. Open the email and select <strong>Confirm and watch</strong> to access your private video experience.</p>
           <p className="mt-5 text-sm text-[#bdb4a7]">If you don't see it, check your spam or promotions folder.</p>
+          {form.marketingConsent && <p className="mt-5 text-sm text-[#bdb4a7]">{marketingStatusMessage(mutation.data?.marketingStatus ?? "check_inbox")}</p>}
         </div> : <>
           <LockKeyhole className="mb-5 text-[#c9a358]" size={28}/>
           <h2 className="font-display text-3xl">Watch the free preview</h2>
@@ -53,12 +55,12 @@ export default function VideoExperience() {
             <input aria-hidden="true" tabIndex={-1} autoComplete="off" name="companyUrl" className="absolute -left-[9999px]" value={form.companyUrl} onChange={e=>setForm({...form,companyUrl:e.target.value})}/>
             <label className="flex items-start gap-3 text-sm leading-relaxed text-[#e5decf]">
               <input type="checkbox" checked={form.marketingConsent} onChange={e=>setForm({...form,marketingConsent:e.target.checked})} className="mt-1 accent-[#c9a358]"/>
-              <span>I'd also like occasional business-building insights and invitations from Kingdom Solutions AI. <strong>Optional.</strong></span>
+              <span>{BUSINESS_EMAIL_CONSENT} <strong>(Optional)</strong></span>
             </label>
             <button type="submit" disabled={mutation.isPending || !canRegister} className={mainButton}>{mutation.isPending ? "Sending your link…" : !canRegister ? "Viewing opens soon" : "Send my viewing link"} <ArrowRight size={16}/></button>
             {mutation.error && <p role="alert" className="text-sm text-rose-300">{mutation.error.message}</p>}
           </form>
-          <p className="mt-6 text-xs leading-relaxed text-[#bdb4a7]">Your viewing link is sent only to verify your email and grant access. Optional updates are not required. <Link href="/privacy" className="underline hover:text-[#c9a358]">Privacy policy</Link>.</p>
+          <p className="mt-6 text-xs leading-relaxed text-[#bdb4a7]">Your viewing link is sent only to verify your email and grant access. Optional emails require separate confirmation and are not required for access. <Link href="/privacy" className="underline hover:text-[#c9a358]">Privacy policy</Link>.</p>
         </>}
       </div>
     </section>
@@ -100,7 +102,7 @@ export function VideoExperienceWatch() {
   }, [ticket]);
   return <main className="min-h-screen bg-[#101012] px-6 pb-24 pt-36 text-[#f6f2e9]">
     <div className="mx-auto max-w-5xl">
-      <p className="mb-5 text-xs uppercase tracking-[0.2em] text-[#c9a358]">Kingdom Solutions AI™ · Verified access</p>
+      <p className="mb-5 text-xs uppercase tracking-[0.2em] text-[#c9a358]">Kingdom Solutions Business & AI™ · Verified access</p>
       <h1 className="font-display text-4xl md:text-5xl">Build in the Right Order™</h1>
       {(!ticket || mutation.error) && <div role="alert" className="mt-8 border border-[#9a7d46] p-6">
         <p>{mutation.error?.message || "A confirmation link is required."}</p>

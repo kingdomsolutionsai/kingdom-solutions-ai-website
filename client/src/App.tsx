@@ -32,6 +32,15 @@ function Router() {
         <Route path="/constance" component={Constance} />
         <Route path="/executive-ai-strategy" component={ExecutiveAIStrategy} />
         <Route path="/handbook" component={Handbook} />
+        <Route path="/subscribe-confirmed">
+          <section className="pt-36 pb-24 bg-cream">
+            <div className="container max-w-2xl text-center">
+              <h1 className="font-display text-4xl text-charcoal mb-5">Thank you for confirming your email.</h1>
+              <p className="font-body text-charcoal-light mb-7">Watch your inbox for practical business-building guidance from Kingdom Solutions Business &amp; AI™.</p>
+              <a href="/entrepreneur-assessment" className="btn-gold rounded-sm inline-flex">Take the Readiness Check</a>
+            </div>
+          </section>
+        </Route>
         <Route path="/victors-circle-leadership-academy" component={VictorsCircleLeadershipAcademy} />
         <Route path="/entrepreneur-assessment" component={EntrepreneurAssessment} />
         <Route path="/business-fast-track" component={BusinessFastTrack} />
