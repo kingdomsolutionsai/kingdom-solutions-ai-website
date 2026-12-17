@@ -26,9 +26,15 @@ export function listForAssessment(result: Pick<AssessmentResult, "primaryGap" | 
  * - pending: a confirmation was requested for this address minutes ago.
  * - already_subscribed: she is already on a business list or is a client.
  * - not_eligible: she unsubscribed earlier; we never re-subscribe her.
+ * - unsupported_address: Brevo's confirmation link breaks on addresses with
+ *   a "+" (live test, Dec 17 2026), so no confirmation is requested.
  * - unavailable: switched off, misconfigured, or Brevo failed.
  */
-export type DoiOutcome = "sent" | "pending" | "already_subscribed" | "not_eligible" | "unavailable";
+export type DoiOutcome = "sent" | "pending" | "already_subscribed" | "not_eligible" | "unsupported_address" | "unavailable";
+
+export function hasPlusAddress(email: string): boolean {
+  return email.split("@")[0].includes("+");
+}
 
 export async function requestDoi(
   input: { email: string; firstName: string; listId: number },
@@ -40,6 +46,7 @@ export async function requestDoi(
   const templateId = options.templateId ?? DOI_TEMPLATE;
   if (!Number.isInteger(templateId) || templateId <= 0) return "unavailable";
   const email = input.email.trim().toLowerCase();
+  if (hasPlusAddress(email)) return "unsupported_address";
   if (!permitsPreviewEmail(email)) return "unavailable";
   // The live evergreen series must not receive preview traffic.
   if (isRenderPreview() && input.listId === EVERGREEN_LIST) return "unavailable";
@@ -104,5 +111,5 @@ export async function requestMarketingConsent(input: {
 }): Promise<MarketingStatus> {
   if (input.marketingConsent !== true) return "not_requested";
   const outcome = await requestDoi(input);
-  return outcome === "unavailable" ? "unavailable" : "check_inbox";
+  return outcome === "unavailable" || outcome === "unsupported_address" ? "unavailable" : "check_inbox";
 }

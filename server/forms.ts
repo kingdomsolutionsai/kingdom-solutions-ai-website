@@ -203,6 +203,7 @@ export const formsRouter = router({
         pending: "She asked again within 15 minutes. Her earlier confirmation email still applies.",
         already_subscribed: "Already on a business list or a client. Handbook emailed directly, no confirmation needed.",
         not_eligible: "She unsubscribed earlier. Handbook emailed directly. She was not re-subscribed.",
+        unsupported_address: "Her address contains a \"+\", which Brevo's confirmation link cannot handle. Handbook emailed directly. She is not on your list.",
         unavailable: "The confirmation email could not be requested, so the Handbook was emailed directly. She is NOT on your list. Consider a personal follow-up.",
       }[outcome];
       const actionNeeded = outcome === "unavailable" || delivery === "failed";

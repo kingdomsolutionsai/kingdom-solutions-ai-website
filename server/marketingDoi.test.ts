@@ -118,3 +118,19 @@ describe("Detailed confirmation outcomes", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });
+
+describe("Plus addresses", () => {
+  beforeEach(() => {
+    fetchMock.mockReset();
+    vi.stubGlobal("fetch", fetchMock);
+    vi.stubEnv("BREVO_API_KEY", "test-only");
+    vi.stubEnv("MARKETING_DOI_ENABLED", "true");
+    vi.stubEnv("IS_PULL_REQUEST", "false");
+  });
+  afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
+  it("never requests a confirmation Brevo cannot complete", async () => {
+    expect(await requestDoi({ email: "mary+books@example.com", firstName: "M", listId: 43 }, { templateId: 500 })).toBe("unsupported_address");
+    expect(await requestMarketingConsent({ email: "mary+news@example.com", firstName: "M", marketingConsent: true, listId: 33 })).toBe("unavailable");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
