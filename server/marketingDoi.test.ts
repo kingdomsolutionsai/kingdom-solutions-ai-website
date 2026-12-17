@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { listForAssessment, requestMarketingConsent } from "./marketingDoi";
+import { listForAssessment, requestDoi, requestMarketingConsent } from "./marketingDoi";
 
 const fetchMock = vi.fn();
 let sequence = 0;
@@ -77,5 +77,44 @@ describe("Optional business marketing consent", () => {
   it("does not claim confirmation was sent when Brevo rejects the request", async () => {
     fetchMock.mockResolvedValueOnce(new Response(null, { status: 404 })).mockResolvedValueOnce(new Response(null, { status: 400 }));
     expect(await requestMarketingConsent(input())).toBe("unavailable");
+  });
+});
+
+describe("Detailed confirmation outcomes", () => {
+  beforeEach(() => {
+    fetchMock.mockReset();
+    vi.stubGlobal("fetch", fetchMock);
+    vi.stubEnv("BREVO_API_KEY", "test-only");
+    vi.stubEnv("MARKETING_DOI_ENABLED", "true");
+    vi.stubEnv("IS_PULL_REQUEST", "false");
+  });
+  afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
+  const who = () => ({ email: `doi-${++sequence}@example.com`, firstName: "Test", listId: 43 });
+  const contact = (body: object) => ({ ok: true, status: 200, json: async () => body });
+
+  it("reports existing subscribers without sending anything", async () => {
+    fetchMock.mockResolvedValueOnce(contact({ emailBlacklisted: false, listIds: [43], attributes: {} }));
+    expect(await requestDoi(who(), { templateId: 500 })).toBe("already_subscribed");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("never re-subscribes someone who unsubscribed", async () => {
+    fetchMock.mockResolvedValueOnce(contact({ emailBlacklisted: true, listIds: [], attributes: {} }));
+    expect(await requestDoi(who(), { templateId: 500 })).toBe("not_eligible");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("uses the given template and return page", async () => {
+    fetchMock.mockResolvedValueOnce({ ok: false, status: 404 }).mockResolvedValueOnce({ ok: true, status: 201 });
+    expect(await requestDoi(who(), { templateId: 500, redirectPath: "/handbook-download" })).toBe("sent");
+    const body = JSON.parse(fetchMock.mock.calls[1][1].body);
+    expect(body.templateId).toBe(500);
+    expect(body.includeListIds).toEqual([43]);
+    expect(body.redirectionUrl).toBe("https://www.kingdomsolutionsai.com/handbook-download");
+  });
+
+  it("is unavailable when the Handbook template is not configured", async () => {
+    expect(await requestDoi(who(), { templateId: 0 })).toBe("unavailable");
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

@@ -1,29 +1,39 @@
 import { useState } from "react";
-import { Download } from "lucide-react";
 import { trpc } from "@/lib/trpc";
-import { BUSINESS_EMAIL_CONSENT, marketingStatusMessage } from "@shared/marketingConsent";
 
-const HANDBOOK_PDF = "/assets/handbook.pdf";
 const fieldClass = "w-full px-4 py-3 bg-cream border border-taupe rounded-sm font-body text-sm text-charcoal focus:border-gold focus:ring-1 focus:ring-gold/30 outline-none";
 
 export default function HandbookSignup({ source }: { source: "handbook" | "homepage" }) {
-  const [form, setForm] = useState({ firstName: "", email: "", marketingConsent: false });
-  const [submitted, setSubmitted] = useState(false);
-  const mutation = trpc.forms.submitHandbookRequest.useMutation({
-    onSuccess: () => setSubmitted(true),
-    onError: () => setSubmitted(true),
-  });
+  const [form, setForm] = useState({ firstName: "", email: "" });
+  const mutation = trpc.forms.submitHandbookRequest.useMutation();
+  const delivery = mutation.isError ? "failed" : mutation.data?.delivery;
 
-  if (submitted) return (
+  if (delivery === "confirm") return (
     <div className="text-center bg-card border border-taupe rounded-sm p-8 lg:p-10" role="status">
-      <h3 className="font-display text-2xl font-medium text-charcoal mb-3">Your Right-Order Handbook is ready.</h3>
-      <p className="font-body text-base text-charcoal-light mb-5">
-        {mutation.data?.participantNotified ? "Your email copy was accepted for delivery. You can also download it now." : "We could not confirm email delivery, but you can download your copy now."}
+      <h3 className="font-display text-2xl font-medium text-charcoal mb-3">Check your email.</h3>
+      <p className="font-body text-base text-charcoal-light">
+        Your Handbook is waiting. Click the button in the email from Tabitha Rector to confirm and download it. If you don't see it in a few minutes, check Promotions or Spam.
       </p>
-      {form.marketingConsent && <p className="font-body text-sm text-charcoal-light mb-6">{marketingStatusMessage(mutation.data?.marketingStatus ?? "unavailable")}</p>}
-      <a href={HANDBOOK_PDF} target="_blank" rel="noopener noreferrer" className="btn-gold rounded-sm inline-flex items-center gap-2">
-        <Download size={16} /> Download the Right-Order Handbook
-      </a>
+    </div>
+  );
+
+  if (delivery === "direct") return (
+    <div className="text-center bg-card border border-taupe rounded-sm p-8 lg:p-10" role="status">
+      <h3 className="font-display text-2xl font-medium text-charcoal mb-3">Your Handbook is on its way.</h3>
+      <p className="font-body text-base text-charcoal-light">
+        We've emailed your copy. If you don't see it in a few minutes, check Promotions or Spam.
+      </p>
+    </div>
+  );
+
+  if (delivery === "failed") return (
+    <div className="text-center bg-card border border-taupe rounded-sm p-8 lg:p-10" role="alert">
+      <h3 className="font-display text-2xl font-medium text-charcoal mb-3">We couldn't send your Handbook just now.</h3>
+      <p className="font-body text-base text-charcoal-light mb-5">
+        Tabitha has been notified and will send your copy personally. You can also email{" "}
+        <a href="mailto:tabitha@kingdomsolutionsai.com" className="underline underline-offset-4">tabitha@kingdomsolutionsai.com</a>.
+      </p>
+      <button type="button" className="btn-gold rounded-sm" onClick={() => mutation.reset()}>Try again</button>
     </div>
   );
 
@@ -31,7 +41,9 @@ export default function HandbookSignup({ source }: { source: "handbook" | "homep
     <div>
       <div className="text-center mb-8">
         <h2 className="font-display text-3xl font-medium text-charcoal mb-3">Get the free Right-Order Business Starter Handbook™</h2>
-        <p className="font-body text-base text-charcoal-light">Start with the right steps in the right order. Enter your name and email to get your copy.</p>
+        <p className="font-body text-base text-charcoal-light">
+          Enter your name and email. I'll send your Handbook along with practical business-building emails, resources and occasional offers. You can unsubscribe anytime.
+        </p>
       </div>
       <form className="bg-card border border-taupe rounded-sm p-7 lg:p-9 space-y-5" onSubmit={(e) => {
         e.preventDefault();
@@ -47,16 +59,11 @@ export default function HandbookSignup({ source }: { source: "handbook" | "homep
           <input id={source + "-email"} autoComplete="email" type="email" required maxLength={254} value={form.email}
             onChange={(e) => setForm({ ...form, email: e.target.value })} className={fieldClass} placeholder="your@email.com" />
         </div>
-        <label className="flex items-start gap-3 font-body text-sm text-charcoal-light leading-relaxed">
-          <input type="checkbox" className="mt-1 shrink-0 accent-[#8c6927]" checked={form.marketingConsent}
-            onChange={(e) => setForm({ ...form, marketingConsent: e.target.checked })} />
-          <span>{BUSINESS_EMAIL_CONSENT} (Optional)</span>
-        </label>
         <button type="submit" disabled={mutation.isPending} className="w-full btn-gold rounded-sm disabled:opacity-60">
-          {mutation.isPending ? "Preparing your copy…" : "Get my free Handbook"}
+          {mutation.isPending ? "Sending…" : "Send my Handbook"}
         </button>
         <p className="font-body text-xs text-charcoal-light text-center leading-relaxed">
-          Your Handbook is free whether or not you subscribe. Optional emails require separate confirmation. <a href="/privacy" className="underline underline-offset-4">Privacy Policy</a>
+          You'll get a confirmation email first. Click it to get your Handbook. <a href="/privacy" className="underline underline-offset-4">Privacy Policy</a>
         </p>
       </form>
     </div>

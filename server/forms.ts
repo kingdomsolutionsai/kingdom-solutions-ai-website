@@ -18,12 +18,38 @@ import { buildCapacityLeakAuditNotes, fileLeadWithConstance } from "./constance"
 import { generateCapacityLeakAudit } from "./llm";
 import { calculateAssessment, assessmentResultLabel } from "../shared/entrepreneurAssessment";
 
-import { EVERGREEN_LIST, listForAssessment, requestMarketingConsent } from "./marketingDoi";
+import { EVERGREEN_LIST, listForAssessment, requestDoi, requestMarketingConsent } from "./marketingDoi";
+import { HANDBOOK_DOWNLOAD_PAGE, HANDBOOK_PDF_PATH, type HandbookDelivery } from "../shared/handbook";
+import { siteOrigin } from "./previewSafety";
+
+// Backup delivery email, used only when no confirmation email is sent.
+export function formatHandbookEmail(firstName: string): string {
+  const origin = siteOrigin() ?? "https://www.kingdomsolutionsai.com";
+  return `
+    <div style="font-family: Georgia, serif; color: #10100f; line-height: 1.7; max-width: 560px; margin: 0 auto;">
+      <p style="font-size: 18px;">Hi ${escapeHtml(firstName)},</p>
+      <p>Thank you for requesting <em>The Right-Order Business Starter Handbook™</em>. Here is your copy:</p>
+      <p style="text-align: center; margin: 32px 0;">
+        <a href="${origin}${HANDBOOK_PDF_PATH}"
+           style="display: inline-block; background: #cda34b; color: #10100f; font-family: Arial, sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; padding: 15px 28px; border-radius: 6px;">
+          Download the Right-Order Handbook
+        </a>
+      </p>
+      <p>This handbook walks you through moving from expertise and vision to a clear, compliant, revenue-ready business, in the right order, without the overwhelm.</p>
+      <p style="margin-top: 28px;">When you are ready for what comes next, you can find your current stage and your next right step through our resources at
+        <a href="https://www.kingdomsolutionsai.com" style="color: #8c6927;">kingdomsolutionsai.com</a>.
+      </p>
+      <p style="margin-top: 28px; color: #6e685f; font-family: Arial, sans-serif; font-size: 13px;">
+        Kingdom Solutions Business & AI™<br/>
+        Clarity · Alignment · Leverage · Legacy
+      </p>
+    </div>
+  `;
+}
 
 const OWNER = { email: "tabitha@kingdomsolutionsai.com", name: "Tabitha Rector" };
 
-// Public URL of the hosted Handbook PDF (dropped into client/public/assets/).
-const HANDBOOK_URL = "https://kingdomsolutionsai.com/assets/handbook.pdf";
+
 
 export const formsRouter = router({
   submitCapacityLeakAudit: publicProcedure
@@ -139,32 +165,63 @@ export const formsRouter = router({
     }),
 
   // ---------------------------------------------------------------------------
-  // Handbook download request — free lead magnet for the emerging-entrepreneur
-  // lane. Follows the same pattern as the other forms: notify Tabitha, email
-  // the visitor their download link, and file the lead into the Notion Pipeline
-  // via Constance as source "Handbook" so this audience is segmented in the
-  // pipeline. Reuses existing email helpers with inline HTML (no brevo.ts
-  // change required) — refine the templates later if desired.
+  // Handbook request. The Handbook is delivered through a Handbook-specific
+  // confirmation email: clicking it confirms her subscription to the evergreen
+  // list and opens the download page. The form states this trade plainly.
+  // Backups so no one is left without it:
+  // - already subscribed, a client, or unsubscribed earlier: email the
+  //   Handbook directly (never re-subscribe someone who unsubscribed);
+  // - confirmation request fails: email the Handbook directly and alert Tabitha.
   // ---------------------------------------------------------------------------
   submitHandbookRequest: publicProcedure
     .input(
       z.object({
         firstName: z.string().trim().min(1).max(100),
         email: z.string().trim().email().max(254),
-        marketingConsent: z.boolean().default(false),
         source: z.enum(["handbook", "homepage"]).default("handbook"),
       })
     )
     .mutation(async ({ input }) => {
-      // 1. Notify Tabitha of the new handbook lead.
+      const outcome = await requestDoi(
+        { email: input.email, firstName: input.firstName, listId: EVERGREEN_LIST },
+        { templateId: Number(process.env.HANDBOOK_DOI_TEMPLATE_ID || 0), redirectPath: HANDBOOK_DOWNLOAD_PAGE },
+      );
+
+      let delivery: HandbookDelivery = "confirm";
+      let participantNotified = false;
+      if (outcome !== "sent" && outcome !== "pending") {
+        participantNotified = await sendBrevoEmail({
+          to: { email: input.email, name: input.firstName },
+          subject: "Your Right-Order Business Starter Handbook is ready",
+          htmlContent: formatHandbookEmail(input.firstName),
+        });
+        delivery = participantNotified ? "direct" : "failed";
+      }
+
+      const howDelivered = {
+        sent: "Handbook confirmation email sent. She joins the evergreen list only after she clicks it.",
+        pending: "She asked again within 15 minutes. Her earlier confirmation email still applies.",
+        already_subscribed: "Already on a business list or a client. Handbook emailed directly, no confirmation needed.",
+        not_eligible: "She unsubscribed earlier. Handbook emailed directly. She was not re-subscribed.",
+        unavailable: "The confirmation email could not be requested, so the Handbook was emailed directly. She is NOT on your list. Consider a personal follow-up.",
+      }[outcome];
+      const actionNeeded = outcome === "unavailable" || delivery === "failed";
+
+      // Notify Tabitha. Problems are flagged in the subject so they are never silent.
       const notified = await sendBrevoEmail({
         to: OWNER,
-        subject: "New Handbook Download | Kingdom Solutions Business & AI™",
+        subject: delivery === "failed"
+          ? `Action needed: Handbook not delivered | ${input.firstName}`
+          : actionNeeded
+            ? `Action needed: Handbook sent without confirmation | ${input.firstName}`
+            : "New Handbook Download | Kingdom Solutions Business & AI™",
         htmlContent: `
           <div style="font-family: Georgia, serif; color: #10100f; line-height: 1.6;">
-            <h2 style="color: #8c6927;">New Handbook Download</h2>
+            <h2 style="color: #8c6927;">${actionNeeded ? "Action needed: Handbook request" : "New Handbook Download"}</h2>
             <p><strong>Name:</strong> ${escapeHtml(input.firstName)}</p>
             <p><strong>Email:</strong> ${escapeHtml(input.email)}</p>
+            <p><strong>Delivery:</strong> ${escapeHtml(howDelivered)}</p>
+            ${delivery === "failed" ? "<p><strong>The Handbook email was not accepted for delivery. Please send it to her by hand.</strong></p>" : ""}
             <p>Filed to the pipeline as source "Handbook".</p>
           </div>
         `,
@@ -172,45 +229,18 @@ export const formsRouter = router({
         replyToName: input.firstName,
       });
 
-      // 2. Send the visitor their download link.
-      const participantNotified = await sendBrevoEmail({
-        to: { email: input.email, name: input.firstName },
-        subject: "Your Right-Order Business Starter Handbook is ready",
-        htmlContent: `
-          <div style="font-family: Georgia, serif; color: #10100f; line-height: 1.7; max-width: 560px; margin: 0 auto;">
-            <p style="font-size: 18px;">Hi ${escapeHtml(input.firstName)},</p>
-            <p>Thank you for requesting <em>The Right-Order Business Starter Handbook™</em>. Here is your copy:</p>
-            <p style="text-align: center; margin: 32px 0;">
-              <a href="${HANDBOOK_URL}"
-                 style="display: inline-block; background: #cda34b; color: #10100f; font-family: Arial, sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; padding: 15px 28px; border-radius: 6px;">
-                Download the Right-Order Handbook
-              </a>
-            </p>
-            <p>This handbook walks you through moving from expertise and vision to a clear, compliant, revenue-ready business, in the right order, without the overwhelm.</p>
-            <p style="margin-top: 28px;">When you are ready for what comes next, you can find your current stage and your next right step through our resources at
-              <a href="https://kingdomsolutionsai.com" style="color: #8c6927;">kingdomsolutionsai.com</a>.
-            </p>
-            <p style="margin-top: 28px; color: #6e685f; font-family: Arial, sans-serif; font-size: 13px;">
-              Kingdom Solutions Business & AI™<br/>
-              Clarity · Alignment · Leverage · Legacy
-            </p>
-          </div>
-        `,
-      });
-
-      // 3. File the lead into the Notion Pipeline via Constance. Best-effort:
-      //    a failure here never blocks the visitor's download.
+      // File the lead into the Notion Pipeline via Constance. Best-effort:
+      // a failure here never blocks delivery.
       const filedWithConstance = await fileLeadWithConstance({
         name: input.firstName,
         email: input.email,
         source: "Handbook",
         stage: "New Lead",
-        notes: `Requested the free Right-Order Business Starter Handbook via ${input.source}. Optional marketing confirmation requested: ${input.marketingConsent ? "Yes" : "No"}. Not evidence of confirmed consent.`,
+        notes: `Requested the free Right-Order Business Starter Handbook via ${input.source}. ${howDelivered} Not evidence of confirmed consent.`,
       });
 
-      const marketingStatus = await requestMarketingConsent({ ...input, listId: EVERGREEN_LIST });
-      return { success: true, notified, participantNotified, filedWithConstance, marketingStatus };
-    }),   
+      return { success: true, delivery, notified, participantNotified, filedWithConstance };
+    }),
   submitVictorsCircleApplication: publicProcedure
     .input(
       z.object({

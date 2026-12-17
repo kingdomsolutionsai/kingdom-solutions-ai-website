@@ -9,6 +9,7 @@ import CapacityLeakAudit from "./pages/CapacityLeakAudit";
 import ClarityPro from "./pages/ClarityPro";
 import Constance from "./pages/Constance";
 import ExecutiveAIStrategy from "./pages/ExecutiveAIStrategy";
+import HandbookDownload from "@/pages/HandbookDownload";
 import Handbook from "@/pages/Handbook";
 import VictorsCircleLeadershipAcademy from "@/pages/VictorsCircleLeadershipAcademy";
 import EntrepreneurAssessment from "@/pages/EntrepreneurAssessment";
@@ -32,6 +33,7 @@ function Router() {
         <Route path="/constance" component={Constance} />
         <Route path="/executive-ai-strategy" component={ExecutiveAIStrategy} />
         <Route path="/handbook" component={Handbook} />
+        <Route path="/handbook-download" component={HandbookDownload} />
         <Route path="/subscribe-confirmed">
           <section className="pt-36 pb-24 bg-cream">
             <div className="container max-w-2xl text-center">
