@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
@@ -5,27 +6,31 @@ import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
-import CapacityLeakAudit from "./pages/CapacityLeakAudit";
-import ClarityPro from "./pages/ClarityPro";
-import Constance from "./pages/Constance";
-import ExecutiveAIStrategy from "./pages/ExecutiveAIStrategy";
-import HandbookDownload from "@/pages/HandbookDownload";
-import Handbook from "@/pages/Handbook";
-import VictorsCircleLeadershipAcademy from "@/pages/VictorsCircleLeadershipAcademy";
-import EntrepreneurAssessment from "@/pages/EntrepreneurAssessment";
-import BusinessFastTrack from "@/pages/BusinessFastTrack";
-import About from "./pages/About";
-import Contact from "./pages/Contact";
-import StrategyCall from "./pages/StrategyCall";
-import Privacy from "./pages/Privacy";
-import Terms from "./pages/Terms";
-import RefundPolicy from "./pages/RefundPolicy";
 import Layout from "./components/Layout";
-import VideoExperience, { VideoExperienceWatch } from "./pages/VideoExperience";
+
+// Pages load on demand so the first visit downloads only what it needs.
+const CapacityLeakAudit = lazy(() => import("./pages/CapacityLeakAudit"));
+const ClarityPro = lazy(() => import("./pages/ClarityPro"));
+const Constance = lazy(() => import("./pages/Constance"));
+const ExecutiveAIStrategy = lazy(() => import("./pages/ExecutiveAIStrategy"));
+const HandbookDownload = lazy(() => import("@/pages/HandbookDownload"));
+const Handbook = lazy(() => import("@/pages/Handbook"));
+const VictorsCircleLeadershipAcademy = lazy(() => import("@/pages/VictorsCircleLeadershipAcademy"));
+const EntrepreneurAssessment = lazy(() => import("@/pages/EntrepreneurAssessment"));
+const BusinessFastTrack = lazy(() => import("@/pages/BusinessFastTrack"));
+const About = lazy(() => import("./pages/About"));
+const Contact = lazy(() => import("./pages/Contact"));
+const StrategyCall = lazy(() => import("./pages/StrategyCall"));
+const Privacy = lazy(() => import("./pages/Privacy"));
+const Terms = lazy(() => import("./pages/Terms"));
+const RefundPolicy = lazy(() => import("./pages/RefundPolicy"));
+const VideoExperience = lazy(() => import("./pages/VideoExperience"));
+const VideoExperienceWatch = lazy(() => import("./pages/VideoExperience").then((m) => ({ default: m.VideoExperienceWatch })));
 
 function Router() {
   return (
     <Layout>
+      <Suspense fallback={<div className="min-h-screen bg-cream" />}>
       <Switch>
         <Route path="/" component={Home} />
         <Route path="/capacity-leak-audit" component={CapacityLeakAudit} />
@@ -57,6 +62,7 @@ function Router() {
         <Route path="/404" component={NotFound} />
         <Route component={NotFound} />
       </Switch>
+      </Suspense>
     </Layout>
   );
 }
