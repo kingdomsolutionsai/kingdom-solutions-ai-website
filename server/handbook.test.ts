@@ -80,3 +80,14 @@ describe("Handbook delivery", () => {
     expect(toVisitor()).toHaveLength(0);
   });
 });
+
+describe("Handbook delivery for plus addresses", () => {
+  beforeEach(() => { send.mockReset().mockResolvedValue(true); doi.mockReset(); });
+  it("emails the Handbook directly without an alert", async () => {
+    doi.mockResolvedValue("unsupported_address");
+    const result = await caller.forms.submitHandbookRequest({ ...lead, email: "mary+books@example.com" });
+    expect(result.delivery).toBe("direct");
+    expect(send.mock.calls.filter(([o]) => o.to.email === "mary+books@example.com")).toHaveLength(1);
+    expect(subjects()).not.toContainEqual(expect.stringMatching(/Action needed/));
+  });
+});
