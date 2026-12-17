@@ -5,6 +5,7 @@ import net from "net";
 import { createExpressMiddleware } from "@trpc/server/adapters/express";
 import { appRouter } from "../routers";
 import { streamPrivateVideo } from "../videoExperience";
+import { WEBHOOK_PATH, handleCalendlyWebhook, setUpCalendlyExit } from "../calendlyExit";
 import { createContext } from "./context";
 import { serveStatic, setupVite } from "./vite";
 
@@ -31,9 +32,11 @@ async function startServer() {
   const app = express();
   const server = createServer(app);
   // Configure body parser with larger size limit for file uploads
-  app.use(express.json({ limit: "50mb" }));
+  // Keep the exact request bytes so Calendly's signature can be checked.
+  app.use(express.json({ limit: "50mb", verify: (req, _res, buf) => { (req as { rawBody?: Buffer }).rawBody = buf; } }));
   app.use(express.urlencoded({ limit: "50mb", extended: true }));
   app.get("/api/video-experience/stream", streamPrivateVideo);
+  app.post(WEBHOOK_PATH, handleCalendlyWebhook);
   // tRPC API
   app.use(
     "/api/trpc",
@@ -58,6 +61,7 @@ async function startServer() {
 
   server.listen(port, () => {
     console.log(`Server running on http://localhost:${port}/`);
+    void setUpCalendlyExit();
   });
 }
 
