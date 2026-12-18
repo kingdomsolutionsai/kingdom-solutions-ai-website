@@ -219,27 +219,20 @@ export default function Home() {
                 Explore the Fast Track <ArrowRight size={14} />
               </Link>
             </div>
-            {/* Constance */}
+            {/* Capacity Leak Audit */}
             <div className="group p-10 lg:p-12 transition-colors duration-500 hover:bg-cream-dark/40">
               <p className="font-body text-[0.7rem] tracking-[0.16em] uppercase text-gold font-medium mb-8">
                 Structure Gap
               </p>
               <h3 className="font-display text-2xl lg:text-[1.65rem] font-medium text-charcoal mb-4 leading-snug">
-                Constance™ AI Chief of Staff
+                Capacity Leak Audit™
               </h3>
               <div className="w-10 h-[1px] bg-gold/50 mb-6" />
-              <p className="font-body text-sm text-charcoal-light leading-[1.8] mb-6">
-                A human-authorized AI approach to operational support. Constance™ is being refined; explore the Capacity Leak Audit™ to identify the systems your business needs next.
-              </p>
               <p className="font-body text-sm text-charcoal-light leading-[1.8] mb-10">
-                Not sure where your operations are leaking?{" "}
-                <Link href="/capacity-leak-audit" className="text-gold hover:text-gold-light underline underline-offset-4 decoration-gold/40">
-                  Take the Capacity Leak Audit™
-                </Link>
-                .
+                Identify where time, follow-up, and operational capacity are slipping away. Find the next practical step to protect your time and build a business that can support you.
               </p>
-              <Link href="/constance" className={textLink}>
-                Meet Constance™ <ArrowRight size={14} />
+              <Link href="/capacity-leak-audit" className={textLink}>
+                Take the free Capacity Leak Audit™ <ArrowRight size={14} />
               </Link>
             </div>
           </div>

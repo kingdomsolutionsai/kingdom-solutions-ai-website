@@ -2,7 +2,7 @@ import { lazy, Suspense } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
-import { Route, Switch } from "wouter";
+import { Redirect, Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
@@ -11,7 +11,6 @@ import Layout from "./components/Layout";
 // Pages load on demand so the first visit downloads only what it needs.
 const CapacityLeakAudit = lazy(() => import("./pages/CapacityLeakAudit"));
 const ClarityPro = lazy(() => import("./pages/ClarityPro"));
-const Constance = lazy(() => import("./pages/Constance"));
 const ExecutiveAIStrategy = lazy(() => import("./pages/ExecutiveAIStrategy"));
 const HandbookDownload = lazy(() => import("@/pages/HandbookDownload"));
 const Handbook = lazy(() => import("@/pages/Handbook"));
@@ -35,7 +34,7 @@ function Router() {
         <Route path="/" component={Home} />
         <Route path="/capacity-leak-audit" component={CapacityLeakAudit} />
         <Route path="/clarity-pro" component={ClarityPro} />
-        <Route path="/constance" component={Constance} />
+        <Route path="/constance"><Redirect to="/capacity-leak-audit" /></Route>
         <Route path="/executive-ai-strategy" component={ExecutiveAIStrategy} />
         <Route path="/handbook" component={Handbook} />
         <Route path="/handbook-download" component={HandbookDownload} />

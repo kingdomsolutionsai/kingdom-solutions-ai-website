@@ -56,10 +56,10 @@ const DOORS: Record<Route, { name: string; desc: string; cta: string; href: stri
     href: "/clarity-pro",
   },
   ops: {
-    name: "Constance™",
-    desc: "Your Human-Authorized AI Chief of Staff takes the inbox, follow-up, and admin off your plate — every action approval-gated, so you stay in authority.",
-    cta: "Meet Constance™",
-    href: "/constance",
+    name: "Book a call with Tabitha",
+    desc: "Explore which parts of your follow-up, inbox, and operations need a simpler system. A private strategy conversation can help you decide what to address first.",
+    cta: "Book a strategy call",
+    href: "/strategy-call",
   },
   call: {
     name: "Book a call with Tabitha",

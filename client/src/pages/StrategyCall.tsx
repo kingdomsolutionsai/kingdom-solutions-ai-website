@@ -36,7 +36,7 @@ export default function StrategyCall() {
                 Book a Strategy Call
               </h1>
               <p className="font-body text-lg text-charcoal-light leading-relaxed max-w-xl">
-                A private conversation to assess where your business is leaking capacity, which systems should come first, and whether Constance™, Clarity Pro™, or Executive AI Strategy is the right fit.
+                A private conversation to assess where your business is leaking capacity, which systems should come first, and whether Clarity Pro™ or Executive AI Strategy is the right fit.
               </p>
             </div>
           </div>
@@ -72,7 +72,7 @@ export default function StrategyCall() {
                 What Happens on the Strategy Call
               </h2>
               <p className="font-body text-base text-charcoal-light leading-relaxed mt-6">
-                The Strategy Call is designed to determine whether Constance™, Clarity Pro™, or Executive AI Strategy is the right fit for your business and what level of support would be appropriate.
+                The Strategy Call is designed to determine whether Clarity Pro™ or Executive AI Strategy is the right fit for your business and what level of support would be appropriate.
               </p>
             </div>
             <div className="lg:col-span-5 lg:col-start-7">
@@ -85,7 +85,7 @@ export default function StrategyCall() {
                   "Which tools you already use",
                   "Where follow-up, inbox, calendar, CRM, or meeting prep may be breaking down",
                   "What should be systematized, organized, delegated, or left alone",
-                  "Whether Constance™, Clarity Pro™, or Executive AI Strategy is the right next step",
+                  "Whether Clarity Pro™ or Executive AI Strategy is the right next step",
                   "What implementation scope would make sense",
                 ].map((item, i) => (
                   <div key={i} className="flex items-start gap-3">
