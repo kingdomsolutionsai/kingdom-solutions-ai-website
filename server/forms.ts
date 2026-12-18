@@ -100,9 +100,9 @@ export const formsRouter = router({
         auditGenerated = false;
       }
 
-      // 3. File the lead into the Notion Pipeline via Constance, reusing the
-      //    same webhook the Lead Generator & Qualifier already writes to.
-      //    Best-effort: a failure here never blocks the visitor's emails.
+      // 3. File the lead into the existing Notion Pipeline via the lead portal.
+      //    Failure triggers an internal owner exception alert, not a marketing enrollment.
+      //    The legacy response field remains for compatibility.
       const filedWithConstance = await fileLeadWithConstance({
         name: `${input.firstName} ${input.lastName}`,
         email: input.email,
@@ -230,8 +230,8 @@ export const formsRouter = router({
         replyToName: input.firstName,
       });
 
-      // File the lead into the Notion Pipeline via Constance. Best-effort:
-      // a failure here never blocks delivery.
+      // File the lead into the existing Notion Pipeline via the lead portal.
+      // Failure alerts the owner and never blocks Handbook delivery.
       const filedWithConstance = await fileLeadWithConstance({
         name: input.firstName,
         email: input.email,

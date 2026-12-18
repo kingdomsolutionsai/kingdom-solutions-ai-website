@@ -1,9 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { appRouter } from "./routers";
 import type { TrpcContext } from "./_core/context";
+import { fileLeadWithConstance } from "./constance";
 import { sendBrevoEmail } from "./brevo";
 import { requestDoi } from "./marketingDoi";
 import { HANDBOOK_PDF_PATH } from "../shared/handbook";
+
+// Isolate lead filing from transactional email/consent assertions.
+// The separate constance.test.ts suite exercises the real transport and owner exception alerts.
+vi.mock("./constance", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./constance")>();
+  return { ...actual, fileLeadWithConstance: vi.fn().mockResolvedValue(false) };
+});
 
 vi.mock("./brevo", async (importOriginal) => {
   const actual = await importOriginal<typeof import("./brevo")>();
@@ -33,6 +41,9 @@ describe("Handbook delivery", () => {
     doi.mockResolvedValue("sent");
     const result = await caller.forms.submitHandbookRequest(lead);
     expect(result.delivery).toBe("confirm");
+    expect(fileLeadWithConstance).toHaveBeenLastCalledWith(expect.objectContaining({
+      email: lead.email, source: "Handbook", notes: expect.stringContaining("Not evidence of confirmed consent."),
+    }));
     expect(doi).toHaveBeenCalledWith(
       { email: lead.email, firstName: "Mary", listId: 43 },
       { templateId: 999, redirectPath: "/handbook-download" },

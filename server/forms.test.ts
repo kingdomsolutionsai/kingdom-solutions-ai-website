@@ -1,10 +1,18 @@
 import { describe, expect, it, vi } from "vitest";
 import { appRouter } from "./routers";
 import type { TrpcContext } from "./_core/context";
+import { fileLeadWithConstance } from "./constance";
 import { sendBrevoEmail, formatCapacityLeakAuditEmail, formatClarityProIntakeEmail, formatContactEmail } from "./brevo";
 import { generateCapacityLeakAudit } from "./llm";
 
 // Mock the brevo module for unit tests
+// Isolate lead filing from transactional email/consent assertions.
+// The separate constance.test.ts suite exercises the real transport and owner exception alerts.
+vi.mock("./constance", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./constance")>();
+  return { ...actual, fileLeadWithConstance: vi.fn().mockResolvedValue(false) };
+});
+
 vi.mock("./brevo", async (importOriginal) => {
   const actual = await importOriginal<typeof import("./brevo")>();
   return {
@@ -236,6 +244,9 @@ describe("forms.submitAssessmentRequest", () => {
       firstName: "Test", email: "test@example.com", answers: audienceAnswers,
     });
     expect(res.result.primaryGap).toBe("Audience");
+    expect(fileLeadWithConstance).toHaveBeenLastCalledWith(expect.objectContaining({
+      email: "test@example.com", source: "Entrepreneur Assessment", notes: expect.stringContaining("Not evidence of confirmed consent."),
+    }));
     const subjects = mock.mock.calls.map((c) => c[0].subject);
     expect(subjects).toContain("Test, your next business priority: Audience Gap");
     expect(subjects.some((s) => s.startsWith("Action needed"))).toBe(false);
