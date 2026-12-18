@@ -103,7 +103,6 @@ export default function Contact() {
                         <option value="capacity-audit">Capacity Leak Audit™</option>
                         <option value="business-fast-track">30-Day Business Fast Track™</option>
                         <option value="clarity-pro">Clarity Pro™</option>
-                        <option value="constance">Constance™ AI Chief of Staff</option>
                         <option value="executive-strategy">Executive AI Strategy</option>
                         <option value="partnership">Partnership Inquiry</option>
                         <option value="general">General Question</option>
@@ -168,9 +167,6 @@ export default function Contact() {
                     </Link>
                     <Link href="/clarity-pro" className="font-body text-sm text-charcoal-light hover:text-gold transition-colors flex items-center gap-2">
                       <ArrowRight size={14} className="text-gold" /> Explore Clarity Pro™
-                    </Link>
-                    <Link href="/constance" className="font-body text-sm text-charcoal-light hover:text-gold transition-colors flex items-center gap-2">
-                      <ArrowRight size={14} className="text-gold" /> Meet Constance™
                     </Link>
                   </div>
                 </div>

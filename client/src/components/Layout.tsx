@@ -21,7 +21,6 @@ const entrepreneurLinks: NavLink[] = [
 // Human-authorized AI offers, kept distinct from the business-building path.
 const aiLinks: NavLink[] = [
   { href: "/capacity-leak-audit", label: "Capacity Leak Audit™" },
-  { href: "/constance", label: "Constance™" },
   { href: "/executive-ai-strategy", label: "Executive AI Strategy" },
 ];
 // Faith-based leadership path, kept separate so it never competes with the business offers.
@@ -349,9 +348,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               <div className="flex flex-col gap-3.5">
                 <Link href="/capacity-leak-audit" className="font-body text-sm text-warm-gray hover:text-cream-dark transition-colors duration-300">
                   Capacity Leak Audit™
-                </Link>
-                <Link href="/constance" className="font-body text-sm text-warm-gray hover:text-cream-dark transition-colors duration-300">
-                  Constance™ AI Chief of Staff
                 </Link>
                 <Link href="/executive-ai-strategy" className="font-body text-sm text-warm-gray hover:text-cream-dark transition-colors duration-300">
                   Executive AI Strategy

@@ -56,10 +56,10 @@ const DOORS: Record<Route, { name: string; desc: string; cta: string; href: stri
     href: "/clarity-pro",
   },
   ops: {
-    name: "Constance™",
-    desc: "Your Human-Authorized AI Chief of Staff takes the inbox, follow-up, and admin off your plate — every action approval-gated, so you stay in authority.",
-    cta: "Meet Constance™",
-    href: "/constance",
+    name: "Book a call with Tabitha",
+    desc: "Explore which parts of your follow-up, inbox, and operations need a simpler system. A private strategy conversation can help you decide what to address first.",
+    cta: "Book a strategy call",
+    href: "/strategy-call",
   },
   call: {
     name: "Book a call with Tabitha",
@@ -140,7 +140,7 @@ export default function CapacityLeakAudit() {
   }
 
   const pct = (v: number) => Math.round((v / 6) * 100);
-  const otherKeys = (["clarity", "ops", "call"] as Route[]).filter((k) => k !== route);
+  const otherKeys: Route[] = route === "clarity" ? ["ops"] : ["clarity"];
 
   return (
     <div className="cla-root">
@@ -300,7 +300,7 @@ export default function CapacityLeakAudit() {
               <Link href={DOORS[route].href} className="cla-cta">{DOORS[route].cta} →</Link>
             </div>
 
-            <div className="cla-peruse">Or explore the other doors</div>
+            <div className="cla-peruse">Or explore another option</div>
             <div className="cla-others">
               {otherKeys.map((k) => (
                 <Link key={k} href={DOORS[k].href} className="cla-door">

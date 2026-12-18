@@ -35,6 +35,8 @@ async function startServer() {
   // Keep the exact request bytes so Calendly's signature can be checked.
   app.use(express.json({ limit: "50mb", verify: (req, _res, buf) => { (req as { rawBody?: Buffer }).rawBody = buf; } }));
   app.use(express.urlencoded({ limit: "50mb", extended: true }));
+  // Paused offers retain their historical source files, not public sales pages.
+  app.get("/constance", (_req, res) => res.redirect(302, "/capacity-leak-audit"));
   app.get("/api/video-experience/stream", streamPrivateVideo);
   app.post(WEBHOOK_PATH, handleCalendlyWebhook);
   // tRPC API
