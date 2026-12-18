@@ -140,7 +140,7 @@ export default function CapacityLeakAudit() {
   }
 
   const pct = (v: number) => Math.round((v / 6) * 100);
-  const otherKeys = (["clarity", "ops", "call"] as Route[]).filter((k) => k !== route);
+  const otherKeys: Route[] = route === "clarity" ? ["ops"] : ["clarity"];
 
   return (
     <div className="cla-root">
@@ -300,7 +300,7 @@ export default function CapacityLeakAudit() {
               <Link href={DOORS[route].href} className="cla-cta">{DOORS[route].cta} →</Link>
             </div>
 
-            <div className="cla-peruse">Or explore the other doors</div>
+            <div className="cla-peruse">Or explore another option</div>
             <div className="cla-others">
               {otherKeys.map((k) => (
                 <Link key={k} href={DOORS[k].href} className="cla-door">
