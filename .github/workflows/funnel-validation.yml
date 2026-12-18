@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - funnel-consent-repair-dec17
+      - replace-constance-pipeline-dec18
   workflow_dispatch:
 
 permissions:
@@ -15,7 +16,7 @@ concurrency:
 
 jobs:
   validate:
-    if: github.ref == 'refs/heads/funnel-consent-repair-dec17'
+    if: github.ref == 'refs/heads/funnel-consent-repair-dec17' || github.ref == 'refs/heads/replace-constance-pipeline-dec18'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
