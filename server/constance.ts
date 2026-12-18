@@ -1,27 +1,17 @@
 /**
- * Constance lead webhook integration.
+ * Website lead filing through the existing private portal / Notion Pipeline.
+ * The legacy module and function name remain for compatibility with current
+ * forms and tests; they no longer send anything to Constance.
  *
- * Files every audit/intake submission into the Notion Pipeline via
- * Constance's existing `/lead` endpoint (see constance-main/src/server.js),
- * so leads land in the same CRM the Lead Generator & Qualifier already
- * writes to instead of a second, parallel integration.
- *
- * Constance's contract (confirmed directly from its source):
- *   POST https://constance.onrender.com/lead
- *   Header: x-lead-secret: <LEAD_WEBHOOK_SECRET>
- *   Body:   { name (required), email, phone, source, stage, notes,
- *             fit_score, urgency_score, follow_up }
- *
- * The secret here (`CONSTANCE_LEAD_SECRET`) must be set in this site's
- * Render environment to the SAME value as `LEAD_WEBHOOK_SECRET` on the
- * Constance service itself — it's one shared secret, not two different
- * ones. Filing a lead is treated as best-effort: a Constance/Notion
- * failure is logged but never blocks the visitor's email confirmation.
+ * Set WEBSITE_LEAD_SECRET on both approved Render services and
+ * WEBSITE_LEAD_ENABLED=true on the portal before deploying the website.
+ * No marketing-list writes, owner credentials or customer response changes.
  */
-
 import { isRenderPreview } from "./previewSafety";
+import { sendBrevoEmail, escapeHtml } from "./brevo";
 
-const CONSTANCE_LEAD_URL = "https://constance.onrender.com/lead";
+const PIPELINE_LEAD_URL = "https://ksai-portal.onrender.com/api/website-lead";
+const OWNER = { email: "tabitha@kingdomsolutionsai.com", name: "Tabitha Rector" };
 
 interface LeadPayload {
   name: string;
@@ -31,38 +21,59 @@ interface LeadPayload {
   stage?: string;
 }
 
-export async function fileLeadWithConstance(payload: LeadPayload): Promise<boolean> {
-  if (isRenderPreview()) return false;
-  const secret = process.env.CONSTANCE_LEAD_SECRET;
-  if (!secret) {
-    console.warn("[Constance] CONSTANCE_LEAD_SECRET not configured — skipping Pipeline lead filing.");
-    return false;
-  }
-
+async function flagFilingFailure(payload: LeadPayload, reason: string): Promise<boolean> {
+  console.error("[Pipeline] Lead filing not verified:", reason);
   try {
-    const response = await fetch(CONSTANCE_LEAD_URL, {
+    const notified = await sendBrevoEmail({
+      to: OWNER,
+      subject: "Action needed: Website lead not filed in Pipeline",
+      htmlContent: "<p>A website request could not be verified in the Pipeline. Review the original form notification and the existing contact before retrying.</p>"
+        + "<p><strong>Source:</strong> " + escapeHtml(payload.source)
+        + "<br><strong>Name:</strong> " + escapeHtml(payload.name)
+        + "<br><strong>Email:</strong> " + escapeHtml(payload.email || "(none)")
+        + "<br><strong>Reason:</strong> " + escapeHtml(reason) + "</p>"
+        + "<p>This is an internal operational notice, not evidence of marketing consent.</p>",
+    });
+    if (!notified) console.error("[Pipeline] Owner exception notification could not be sent.");
+  } catch {
+    console.error("[Pipeline] Owner exception notification unavailable.");
+  }
+  return false;
+}
+
+export async function fileLeadToPipeline(payload: LeadPayload): Promise<boolean> {
+  // Preview/test submissions never write to the production Pipeline or email the owner.
+  if (isRenderPreview()) return false;
+  const secret = process.env.WEBSITE_LEAD_SECRET;
+  if (!secret || secret.length < 32) {
+    return flagFilingFailure(payload, "Website intake authentication is not configured.");
+  }
+  try {
+    const response = await fetch(PIPELINE_LEAD_URL, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "x-lead-secret": secret,
+        "x-website-lead-secret": secret,
       },
       body: JSON.stringify(payload),
+      redirect: "error",
+      signal: AbortSignal.timeout(20000),
     });
-
-    if (!response.ok) {
-      const errorText = await response.text().catch(() => "");
-      console.error("[Constance] Lead webhook rejected the request:", response.status, errorText);
-      return false;
-    }
-
-    const data = (await response.json()) as { ok?: boolean; created?: boolean; name?: string };
-    console.log("[Constance] Lead filed:", { name: payload.name, created: data.created });
+    if (!response.ok) return flagFilingFailure(payload, "Pipeline HTTP " + response.status);
+    const data = (await response.json()) as { ok?: boolean; created?: boolean; duplicate?: boolean };
+    if (data.ok !== true || typeof data.created !== "boolean" || typeof data.duplicate !== "boolean")
+      return flagFilingFailure(payload, "Pipeline response was incomplete.");
+    console.info("[Pipeline] Lead filing verified; created:", data.created, "duplicate submission:", data.duplicate);
     return true;
-  } catch (error) {
-    console.error("[Constance] Lead webhook request failed:", error);
-    return false;
+  } catch {
+    // A lost response can mean the portal already filed the lead. The portal
+    // deduplicates repeat requests; the owner is asked to reconcile first.
+    return flagFilingFailure(payload, "Pipeline request or response unavailable.");
   }
 }
+
+// Backward-compatible name: no actual Constance request remains.
+export const fileLeadWithConstance = fileLeadToPipeline;
 
 /**
  * Build the Notes field for a Capacity Leak Audit submission. Role and
