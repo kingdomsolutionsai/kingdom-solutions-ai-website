@@ -175,17 +175,17 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       >
         <nav className="max-w-[1400px] mx-auto px-6 lg:px-10 flex items-center justify-between h-24 lg:h-32">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-4 group shrink-0 mr-6 lg:mr-10">
+          <Link href="/" className="flex items-center gap-2 sm:gap-4 group min-w-0 mr-2 lg:mr-10">
             <img
               src="/assets/ksai-logo-transparent-400_82fa1f46.png"
               alt="Kingdom Solutions Business & AI™"
-              className="w-16 h-16 lg:w-[90px] lg:h-[90px] transition-transform duration-300 group-hover:scale-105"
+              className="w-14 h-14 sm:w-16 sm:h-16 lg:w-[90px] lg:h-[90px] shrink-0 object-contain transition-transform duration-300 group-hover:scale-105"
             />
-            <div className="hidden sm:flex flex-col">
-              <span className="font-body text-base lg:text-lg font-bold tracking-[0.08em] uppercase text-charcoal leading-tight">
+            <div className="flex flex-col min-w-0">
+              <span className="font-body text-[11px] min-[380px]:text-xs sm:text-base lg:text-lg font-bold tracking-[0.02em] sm:tracking-[0.08em] uppercase text-charcoal leading-tight whitespace-nowrap">
                 Kingdom Solutions
               </span>
-              <span className="font-body text-base lg:text-lg font-bold tracking-[0.08em] uppercase text-gold leading-tight">
+              <span className="font-body text-[11px] min-[380px]:text-xs sm:text-base lg:text-lg font-bold tracking-[0.02em] sm:tracking-[0.08em] uppercase text-gold leading-tight whitespace-nowrap">
                 Business &amp; AI™
               </span>
             </div>
@@ -241,7 +241,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           {/* Mobile Menu Toggle */}
           <button
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="xl:hidden p-2 text-charcoal"
+            className="xl:hidden p-2 text-charcoal shrink-0"
             aria-label="Toggle menu"
           >
             {mobileOpen ? <X size={24} /> : <Menu size={24} />}
