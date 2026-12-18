@@ -147,9 +147,11 @@ jobs:
                 assert.ok(sitemap.ok());
                 assert.ok(!(await sitemap.text()).includes('/constance</loc>'));
                 await page.goto(origin + '/contact');
+                await page.locator('select').waitFor({state:'visible'});
                 assert.equal(await page.locator('option[value="constance"]').count(),0);
                 assert.equal(await page.locator('a[href="/constance"]').count(),0);
                 await page.goto(origin + '/strategy-call');
+                await page.getByRole('heading',{name:'Book a Strategy Call',exact:true}).waitFor({state:'visible'});
                 assert.ok(!/Constance™/.test(await page.locator('body').innerText()));
                 console.log('PASS: paused offer absent from public invitations, redirected and removed from sitemap at ' + viewport.width);
                 await page.goto(origin + '/handbook');
@@ -186,9 +188,19 @@ jobs:
                 await page.getByRole('button',{name:/Start the audit/i}).click();
                 for (let i=1;i<=6;i++) {
                   await page.getByText('Question '+i+' of 6',{exact:true}).waitFor();
-                  await page.locator('.cla-opt').first().click();
+                  await page.locator('.cla-opt').nth(i===3||i===6?2:0).click();
                 }
                 await checkForm(page,'Capacity Leak Audit ' + viewport.width);
+                await page.getByPlaceholder('First name',{exact:true}).fill('Isolated');
+                await page.getByPlaceholder('Last name',{exact:true}).fill('Smoke Test');
+                await page.getByPlaceholder('Email',{exact:true}).fill('qa@example.invalid');
+                await page.getByRole('button',{name:/See my Leak Report/}).click();
+                await page.locator('.cla-rec h2').waitFor({state:'visible'});
+                assert.equal(await page.locator('.cla-rec h2').innerText(),'Book a call with Tabitha');
+                assert.equal(await page.locator('.cla-rec a').getAttribute('href'),'/strategy-call');
+                assert.equal(await page.locator('.cla-others a[href="/strategy-call"]').count(),0);
+                assert.ok(!/Constance™/.test(await page.locator('body').innerText()));
+                console.log('PASS: operations recommendation has one available strategy call path at ' + viewport.width);
                 await page.goto(origin + '/video-experience');
                 await checkForm(page,'Free Video ' + viewport.width);
                 await context.close();
