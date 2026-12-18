@@ -37,7 +37,7 @@ export default function RefundPolicy() {
   usePageMeta({
     title: "Refund Policy | Kingdom Solutions AI™",
     description:
-      "Refund policy for all Kingdom Solutions AI™ offers: digital downloads, Clarity Pro™, the 30-Day Business Fast Track™, Victor's Circle Leadership Academy™, Constance™, and Executive AI Strategy. Services provided and digital downloads are non-refundable.",
+      "Refund policy for Kingdom Solutions Business & AI™ purchases, including digital products, Clarity Pro™, and the 30-Day Business Fast Track™.",
     canonicalUrl: "https://kingdomsolutionsai.com/refund-policy",
     ogImage: "https://kingdomsolutionsai.com/assets/ksai-logo-transparent-400_82fa1f46.png",
   });
@@ -73,8 +73,7 @@ export default function RefundPolicy() {
               </div>
 
               <p>
-                Please ask any questions you have before you purchase by emailing <Email />. This policy applies to
-                every offer listed below and to any new offer unless its written agreement states otherwise.
+                Please ask any questions you have before you purchase by emailing <Email />. This policy applies to current purchases and new offers unless their written agreement states otherwise. Terms accepted for earlier purchases remain applicable to those purchases.
               </p>
 
               <Section title="Definitions">
@@ -103,15 +102,8 @@ export default function RefundPolicy() {
               </Section>
 
               <Section title="Clarity Pro™">
-                <p>
-                  Clarity Pro™ is a private 1:1 session with written strategy delivered afterward. Once your session
-                  has been provided, the purchase is non-refundable.
-                </p>
-                <p>
-                  Payments are not refunded before the session takes place. If you need a different time, you may
-                  reschedule with at least 24 hours' notice, and your session must be used within 90 days of
-                  purchase.
-                </p>
+                <p>Clarity Pro™ provides AI-supported business guidance. Features, access duration, and any separately purchased human-guided services are described at checkout or in the applicable agreement.</p>
+                <p>Digital access is non-refundable once delivered, subject to the exceptions below and applicable law. Human-guided services follow the terms agreed at purchase.</p>
               </Section>
 
               <Section title="30-Day Business Fast Track™">
@@ -133,30 +125,6 @@ export default function RefundPolicy() {
                   realignment session at no additional cost. The Right Order Promise is a service commitment, not a
                   refund or money-back guarantee.
                 </p>
-              </Section>
-
-              <Section title="Victor's Circle Leadership Academy™">
-                <p>
-                  Victor's Circle Leadership Academy™ is a 90-day cohort program. Payments are non-refundable once
-                  your enrollment is confirmed and program materials have been delivered, or once the cohort has
-                  begun, whichever comes first. Sessions and materials not used during the program period do not
-                  carry forward and do not create a refund or credit.
-                </p>
-              </Section>
-
-              <Section title="Constance™ AI Chief of Staff and Executive AI Strategy">
-                <p>
-                  Constance™ and Executive AI Strategy are consultative offers that begin with a Strategy Call. Scope,
-                  pricing, and payment schedule are set out in your proposal, invoice, or service agreement before
-                  work begins.
-                </p>
-                <Bullets
-                  items={[
-                    "Work that has been provided, including strategy, configuration, setup, and implementation time, is non-refundable.",
-                    "If your service is billed on a recurring basis, you may cancel at any time. Cancellation takes effect at the end of the current billing period, and partial periods are not refunded.",
-                    "Where a written agreement includes different terms, the agreement governs.",
-                  ]}
-                />
               </Section>
 
               <Section title="Payment Plans">
@@ -226,8 +194,7 @@ export default function RefundPolicy() {
 
               <Section title="Free Resources">
                 <p>
-                  Free resources, including the Capacity Leak Audit™, the Founder's Handbook, the Entrepreneur Next
-                  Step™ Assessment, and our webinars, involve no payment and are not covered by this policy.
+                  Free resources, including the Capacity Leak Audit™, our readiness resources, and our webinars, involve no payment and are not covered by this policy.
                 </p>
               </Section>
 
