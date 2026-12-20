@@ -173,26 +173,28 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           scrolled ? "shadow-[0_1px_0_0_rgba(197,160,68,0.12)]" : "shadow-none"
         }`}
       >
-        <nav className="max-w-[1400px] mx-auto px-6 lg:px-10 flex items-center justify-between h-24 lg:h-32">
-          {/* Logo */}
-          <Link href="/" className="flex items-center gap-2 sm:gap-4 group min-w-0 mr-2 lg:mr-10">
+        <nav className="max-w-[1400px] mx-auto px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2 xl:gap-4 h-24 lg:h-32">
+          {/* Approved crowned-lion mark and legible company wordmark */}
+          <Link href="/" aria-label="Kingdom Solutions Business & AI™ home" className="flex items-center gap-2 sm:gap-3 group min-w-0 xl:shrink-0">
             <img
-              src="/assets/ksai-logo-transparent-400_82fa1f46.png"
-              alt="Kingdom Solutions Business & AI™"
-              className="w-14 h-14 sm:w-16 sm:h-16 lg:w-[90px] lg:h-[90px] shrink-0 object-contain transition-transform duration-300 group-hover:scale-105"
+              src="/assets/ksba-gold-crowned-lion-transparent.png"
+              alt=""
+              width={440}
+              height={440}
+              className="w-16 h-16 min-[375px]:w-20 min-[375px]:h-20 sm:w-[84px] sm:h-[84px] lg:w-[104px] lg:h-[104px] 2xl:w-28 2xl:h-28 shrink-0 object-contain transition-transform duration-300 group-hover:scale-105"
             />
-            <div className="flex flex-col min-w-0">
-              <span className="font-body text-[11px] min-[380px]:text-xs sm:text-base lg:text-lg font-bold tracking-[0.02em] sm:tracking-[0.08em] uppercase text-charcoal leading-tight whitespace-nowrap">
+            <div className="flex flex-col min-w-0 font-body font-bold leading-tight">
+              <span className="text-[13px] min-[375px]:text-[15px] sm:text-base lg:text-[17px] tracking-[0.025em] uppercase text-charcoal whitespace-nowrap">
                 Kingdom Solutions
               </span>
-              <span className="font-body text-[11px] min-[380px]:text-xs sm:text-base lg:text-lg font-bold tracking-[0.02em] sm:tracking-[0.08em] uppercase text-gold leading-tight whitespace-nowrap">
+              <span className="text-[13px] min-[375px]:text-[15px] sm:text-base lg:text-[17px] tracking-[0.025em] uppercase text-[#886515] whitespace-nowrap">
                 Business &amp; AI™
               </span>
             </div>
           </Link>
 
           {/* Desktop Navigation: three lanes, then About and Contact */}
-          <div ref={navRef} className="hidden xl:flex items-center gap-4 2xl:gap-9">
+          <div ref={navRef} className="hidden xl:flex items-center gap-3 2xl:gap-7">
             {navGroups.map((group) => {
               const isOpen = openGroup === group.id;
               const isActive = group.links.some((l) => !l.external && l.href === location);
@@ -236,13 +238,16 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           </div>
 
           {/* CTA Button - Desktop */}
-          {renderCta("hidden xl:inline-flex items-center gap-2 ml-6 shrink-0 whitespace-nowrap")}
+          {renderCta("hidden xl:inline-flex items-center gap-2 shrink-0 whitespace-nowrap")}
 
           {/* Mobile Menu Toggle */}
           <button
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="xl:hidden p-2 text-charcoal shrink-0"
+            type="button"
+            className="xl:hidden p-2.5 text-charcoal shrink-0"
             aria-label="Toggle menu"
+            aria-expanded={mobileOpen}
+            aria-controls={mobileOpen ? "site-mobile-navigation" : undefined}
           >
             {mobileOpen ? <X size={24} /> : <Menu size={24} />}
           </button>
@@ -250,7 +255,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
         {/* Mobile Navigation */}
         {mobileOpen && (
-          <div className="xl:hidden bg-cream/98 backdrop-blur-xl border-t border-gold/10 max-h-[calc(100vh-6rem)] overflow-y-auto">
+          <div id="site-mobile-navigation" className="xl:hidden bg-cream/98 backdrop-blur-xl border-t border-gold/10 max-h-[calc(100dvh-6rem)] lg:max-h-[calc(100dvh-8rem)] overflow-y-auto">
             <div className="max-w-[1400px] mx-auto px-6 py-8 flex flex-col gap-5">
               {navGroups.map((group) => (
                 <div key={group.id} className="flex flex-col gap-3">
@@ -288,19 +293,19 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12 lg:gap-12">
             {/* Brand Column */}
             <div className="lg:col-span-1">
-              <div className="flex items-center gap-5 mb-8">
-                <div className="w-[80px] h-[80px] rounded-full bg-cream flex items-center justify-center shrink-0">
-                  <img
-                    src="/assets/ksai-logo-transparent-400_82fa1f46.png"
-                    alt="Kingdom Solutions Business & AI™"
-                    className="w-[68px] h-[68px]"
-                  />
-                </div>
-                <div className="flex flex-col">
-                  <span className="font-body text-[0.75rem] font-semibold tracking-[0.13em] uppercase text-cream-dark leading-tight">
+              <div className="flex items-center gap-3 lg:flex-col lg:items-start mb-8">
+                <img
+                  src="/assets/ksba-gold-crowned-lion-transparent.png"
+                  alt=""
+                  width={440}
+                  height={440}
+                  className="w-24 h-24 shrink-0 object-contain"
+                />
+                <div className="flex flex-col min-w-0">
+                  <span className="font-body text-sm font-bold tracking-[0.03em] uppercase text-cream-dark leading-tight">
                     Kingdom Solutions
                   </span>
-                  <span className="font-body text-[0.75rem] font-semibold tracking-[0.13em] uppercase text-gold leading-tight">
+                  <span className="font-body text-sm font-bold tracking-[0.03em] uppercase text-gold-light leading-tight">
                     Business &amp; AI™
                   </span>
                 </div>

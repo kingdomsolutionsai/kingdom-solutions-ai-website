@@ -1,0 +1,184 @@
+name: Isolated website branding validation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'client/src/components/Layout.tsx'
+      - 'client/public/assets/ksba-gold-crowned-lion-transparent.png'
+      - 'client/public/assets/ksai-logo-transparent-400_82fa1f46.png'
+      - '.github/workflows/branding-validation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: branding-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      BREVO_API_KEY: ""
+      MARKETING_DOI_ENABLED: "false"
+      CONSTANCE_LEAD_SECRET: ""
+      WEBSITE_LEAD_SECRET: ""
+      LLM_API_KEY: ""
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install locked dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Offline form and funnel regression tests
+        run: pnpm exec vitest run --root . --exclude server/auth.logout.test.ts --exclude server/brevo.test.ts
+      - name: Production build
+        run: pnpm build
+      - name: Verify responsive branding and navigation
+        shell: bash
+        run: |
+          set -euo pipefail
+          export NODE_ENV=production PORT=3177
+          node dist/index.js > "$RUNNER_TEMP/branding-server.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for i in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:3177/ >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:3177/ >/dev/null
+          npm install --no-audit --no-fund --prefix "$RUNNER_TEMP/branding-browser" playwright@1.56.1
+          "$RUNNER_TEMP/branding-browser/node_modules/.bin/playwright" install --with-deps chromium
+          mkdir -p branding-screenshots
+          NODE_PATH="$RUNNER_TEMP/branding-browser/node_modules" node <<'JS'
+          const { chromium } = require('playwright');
+          const assert = require('node:assert/strict');
+          const origin = 'http://127.0.0.1:3177';
+          const name = 'Kingdom Solutions Business & AI™';
+          const logo = '/assets/ksba-gold-crowned-lion-transparent.png';
+          const oldLogo = '/assets/ksai-logo-transparent-400_82fa1f46.png';
+          async function verify(context, width, height) {
+            const page = await context.newPage();
+            const errors = [];
+            page.on('pageerror', error => errors.push(error.message));
+            await page.goto(origin + '/', {waitUntil:'domcontentloaded'});
+            await page.locator('main h1').first().waitFor({state:'visible'});
+            const brand = page.getByRole('link', {name: name + ' home'});
+            await brand.waitFor({state:'visible'});
+            const mark = brand.locator('img');
+            await mark.evaluate(img => img.decode());
+            assert.equal(await mark.getAttribute('src'), logo, 'approved transparent mark');
+            assert.equal(await mark.evaluate(img => img.naturalWidth), 440, 'logo dimensions');
+            const alpha = await mark.evaluate(img => {
+              const canvas = document.createElement('canvas');
+              canvas.width = img.naturalWidth;
+              canvas.height = img.naturalHeight;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0);
+              return ctx.getImageData(0, 0, 1, 1).data[3];
+            });
+            assert.equal(alpha, 0, 'logo has transparent corner');
+            const parts = await brand.locator('span').allTextContents();
+            assert.equal(parts.map(s => s.trim()).join(' '), name, 'full exact company name');
+            const brandBox = await brand.boundingBox();
+            const logoBox = await mark.boundingBox();
+            assert.ok(logoBox.width >= (width >= 1024 ? 103 : width >= 375 ? 79 : 63), 'prominent mark');
+            const textBounds = await brand.locator('span').evaluateAll(spans => spans.map(span => {
+              const range = document.createRange();
+              range.selectNodeContents(span);
+              const r = range.getBoundingClientRect();
+              return {x:r.x, right:r.right, y:r.y, bottom:r.bottom, font:parseFloat(getComputedStyle(span).fontSize)};
+            }));
+            for (const bounds of textBounds) {
+              assert.ok(bounds.x >= logoBox.x + logoBox.width - 1, 'wordmark clear of lion');
+              assert.ok(bounds.right <= brandBox.x + brandBox.width + 1, 'wordmark not clipped');
+              assert.ok(bounds.right < width && bounds.font >= 13, 'readable wordmark in viewport');
+            }
+            const menu = page.getByRole('button', {name:'Toggle menu'});
+            if (width < 1280) {
+              assert.ok(await menu.isVisible(), 'mobile menu toggle visible');
+              assert.ok((await menu.boundingBox()).x >= brandBox.x + brandBox.width - 1, 'brand does not cover menu');
+              await menu.click();
+              assert.equal(await menu.getAttribute('aria-expanded'), 'true');
+              const mobile = page.locator('#site-mobile-navigation');
+              assert.ok(await mobile.isVisible(), 'mobile menu opens');
+              assert.ok(await mobile.getByRole('link', {name:/Find Your Starting Point/}).isVisible());
+              assert.ok(await mobile.getByRole('link', {name:'Clarity Pro™'}).isVisible());
+              assert.ok(await mobile.getByRole('link', {name:'Capacity Leak Audit™'}).isVisible());
+              if (width === 390) await page.screenshot({path:'branding-screenshots/mobile-menu.png'});
+              await mobile.getByRole('link', {name:/Find Your Starting Point/}).click();
+              await page.waitForURL('**/entrepreneur-assessment');
+              assert.equal(await menu.getAttribute('aria-expanded'), 'false');
+            } else {
+              assert.ok(!(await menu.isVisible()), 'desktop menu replaces hamburger');
+              const desktop = page.locator('header nav > div').first();
+              const navBox = await desktop.boundingBox();
+              assert.ok(navBox && navBox.x >= brandBox.x + brandBox.width - 1, 'brand and navigation do not overlap');
+              const cta = page.locator('header nav > a[href="/business-fast-track"]');
+              const ctaBox = await cta.boundingBox();
+              assert.ok(ctaBox && ctaBox.x >= navBox.x + navBox.width - 1 && ctaBox.x + ctaBox.width <= width, 'desktop CTA clear and inside viewport');
+              await desktop.getByRole('button', {name:'Build Your Business'}).click();
+              const link = desktop.getByRole('link', {name:/Find Your Starting Point/});
+              await link.waitFor({state:'visible'});
+              await link.click();
+              await page.waitForURL('**/entrepreneur-assessment');
+            }
+            await page.locator('main h1').first().waitFor({state:'visible'});
+            assert.ok(await brand.isVisible(), 'shared brand remains on assessment');
+            const footer = page.locator('footer img[src="' + logo + '"]');
+            assert.equal(await footer.count(), 1, 'approved mark in footer');
+            await footer.evaluate(img => img.decode());
+            assert.equal(await page.evaluate(() => {
+              const header = document.querySelector('header');
+              return header.scrollWidth <= window.innerWidth;
+            }), true, 'no header overflow');
+            await brand.click();
+            await page.waitForURL(origin + '/');
+            await page.locator('main h1').first().waitFor({state:'visible'});
+            if ([320,390,768,1280,1440].includes(width)) {
+              await page.screenshot({path:'branding-screenshots/home-' + width + '.png'});
+            }
+            for (const route of ['/business-fast-track','/clarity-pro','/capacity-leak-audit','/handbook','/strategy-call','/contact']) {
+              const anchor = page.locator('footer a[href="' + route + '"]').first();
+              assert.ok(await anchor.count(), route + ' preserved in footer');
+            }
+            assert.deepEqual(errors, [], 'no uncaught browser errors');
+            console.log('PASS: ' + width + '×' + height + ' approved logo, full company name, no header overlap, navigation and CTA links');
+            await page.close();
+          }
+          (async () => {
+            const browser = await chromium.launch({headless:true});
+            try {
+              const viewports = [[320,667],[375,812],[390,844],[768,1024],[1024,768],[1279,900],[1280,900],[1440,900],[1600,1000]];
+              for (const [width,height] of viewports) {
+                const context = await browser.newContext({viewport:{width,height}});
+                // Block all external calls and all local writes. Never submit forms or send email.
+                await context.route('**/*', route => {
+                  const req = route.request();
+                  return (req.url().startsWith(origin + '/') && ['GET','HEAD'].includes(req.method())) || req.url().startsWith('data:') ? route.continue() : route.abort();
+                });
+                await verify(context,width,height);
+                await context.close();
+              }
+              const context = await browser.newContext();
+              const [current,legacy] = await Promise.all([context.request.get(origin + logo),context.request.get(origin + oldLogo)]);
+              assert.ok(current.ok() && legacy.ok(), 'both brand asset URLs load');
+              assert.deepEqual(await current.body(), await legacy.body(), 'legacy logo URL serves the approved mark');
+              await context.close();
+            } finally { await browser.close(); }
+          })().catch(error => { console.error(error); process.exitCode = 1; });
+          JS
+      - name: Save responsive review screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: branding-responsive-screenshots
+          path: branding-screenshots/
+          if-no-files-found: ignore
+          retention-days: 7
