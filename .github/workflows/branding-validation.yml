@@ -114,6 +114,8 @@ jobs:
               if (width === 390) await page.screenshot({path:'branding-screenshots/mobile-menu.png'});
               await mobile.getByRole('link', {name:/Find Your Starting Point/}).click();
               await page.waitForURL('**/entrepreneur-assessment');
+              await mobile.waitFor({state:'detached'});
+              await page.locator('header button[aria-expanded="false"][aria-label="Toggle menu"]').waitFor({state:'visible'});
               assert.equal(await menu.getAttribute('aria-expanded'), 'false');
             } else {
               assert.ok(!(await menu.isVisible()), 'desktop menu replaces hamburger');
