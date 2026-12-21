@@ -55,7 +55,6 @@ const FAST_TRACK_STRUCTURED_DATA = {
   url: `${BASE_URL}/business-fast-track`,
   provider: { "@id": `${BASE_URL}/#organization` },
   audience: { "@type": "Audience", audienceType: "Experienced women building expertise-based businesses" },
-  offers: { "@type": "Offer", price: "1997", priceCurrency: "USD", url: `${BASE_URL}/business-fast-track` },
 };
 
 const ROUTE_METADATA: Record<string, PageMeta> = {
