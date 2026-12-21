@@ -8,6 +8,8 @@ import {
   formatCapacityLeakAuditResultsEmail,
   formatClarityProIntakeEmail,
   formatClarityProParticipantEmail,
+  formatClarityProWaitlistOwnerEmail,
+  formatClarityProWaitlistParticipantEmail,
   formatContactEmail,
   formatAssessmentEmail,
   formatAssessmentResultsEmail,
@@ -139,6 +141,32 @@ export const formsRouter = router({
         htmlContent: formatClarityProParticipantEmail(input),
       });
 
+      return { success: true, notified, participantNotified };
+    }),
+
+  // Clarity Pro waitlist while customer accounts and checkout are being built.
+  // Notifies Tabitha and confirms to the person. Does not add anyone to a
+  // marketing list.
+  submitClarityProWaitlist: publicProcedure
+    .input(
+      z.object({
+        firstName: z.string().trim().min(1).max(100),
+        email: z.string().trim().email().max(254),
+      })
+    )
+    .mutation(async ({ input }) => {
+      const notified = await sendBrevoEmail({
+        to: OWNER,
+        subject: "New Clarity Pro™ Waitlist Signup",
+        htmlContent: formatClarityProWaitlistOwnerEmail(input),
+        replyToEmail: input.email,
+        replyToName: input.firstName,
+      });
+      const participantNotified = await sendBrevoEmail({
+        to: { email: input.email, name: input.firstName },
+        subject: "You're on the Clarity Pro™ waitlist",
+        htmlContent: formatClarityProWaitlistParticipantEmail(input),
+      });
       return { success: true, notified, participantNotified };
     }),
 

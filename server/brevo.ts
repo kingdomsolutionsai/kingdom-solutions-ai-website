@@ -160,6 +160,23 @@ export function formatClarityProParticipantEmail(data: { firstName: string }): s
   `);
 }
 
+export function formatClarityProWaitlistOwnerEmail(data: { firstName: string; email: string }): string {
+  return emailWrapper(`
+    <h2>New Clarity Pro™ Waitlist Signup</h2>
+    <p><strong>Name:</strong> ${escapeHtml(data.firstName)}</p>
+    <p><strong>Email:</strong> ${escapeHtml(data.email)}</p>
+  `);
+}
+
+export function formatClarityProWaitlistParticipantEmail(data: { firstName: string }): string {
+  return emailWrapper(`
+    <h2>Thank you, ${escapeHtml(data.firstName)}.</h2>
+    <p>You're on the Clarity Pro™ waitlist. We're preparing the next release of Clarity Pro™, and you'll hear from us when it opens.</p>
+    <p>In the meantime, if you'd like to talk about your business, you can book a strategy call at <a href="https://www.kingdomsolutionsai.com/strategy-call">kingdomsolutionsai.com/strategy-call</a>.</p>
+    <p>Tabitha Rector<br/>Kingdom Solutions Business &amp; AI™</p>
+  `);
+}
+
 export function formatContactEmail(data: {
   firstName: string;
   lastName: string;

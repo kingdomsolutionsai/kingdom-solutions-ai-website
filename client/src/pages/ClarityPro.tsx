@@ -1,8 +1,49 @@
 import { Link } from "wouter";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { trpc } from "@/lib/trpc";
 import "@/styles/constance-sales-page.css";
 
-const STRIPE_URL = "https://buy.stripe.com/9B6aEZ7dtblS3gpdAggrS09";
+// Checkout paused until customer accounts and automated access are ready.
+
+function ClarityProWaitlist() {
+  const [firstName, setFirstName] = useState("");
+  const [email, setEmail] = useState("");
+  const [done, setDone] = useState(false);
+  const join = trpc.forms.submitClarityProWaitlist.useMutation({ onSuccess: () => setDone(true) });
+  if (done) {
+    return (
+      <p role="status" style={{ marginTop: "1rem" }}>
+        Thank you. You're on the waitlist, and a confirmation is on its way to your inbox.
+      </p>
+    );
+  }
+  return (
+    <form
+      id="waitlist"
+      onSubmit={(e) => {
+        e.preventDefault();
+        join.mutate({ firstName, email });
+      }}
+      style={{ display: "grid", gap: "0.6rem", marginTop: "1rem", maxWidth: "420px" }}
+    >
+      <label style={{ display: "grid", gap: "0.25rem", fontSize: "0.85rem" }}>
+        First name
+        <input required value={firstName} onChange={(e) => setFirstName(e.target.value)} autoComplete="given-name"
+          style={{ padding: "0.7rem 0.8rem", border: "1px solid #c9b48a", borderRadius: "6px", fontSize: "1rem", color: "#10100f", background: "#fff" }} />
+      </label>
+      <label style={{ display: "grid", gap: "0.25rem", fontSize: "0.85rem" }}>
+        Email
+        <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email"
+          style={{ padding: "0.7rem 0.8rem", border: "1px solid #c9b48a", borderRadius: "6px", fontSize: "1rem", color: "#10100f", background: "#fff" }} />
+      </label>
+      <button className="button button-dark" type="submit" disabled={join.isPending}>
+        {join.isPending ? "Joining..." : "Join the Clarity Pro™ waitlist"}
+      </button>
+      {join.isError && <p role="alert" style={{ fontSize: "0.85rem" }}>Something went wrong. Please try again or use the contact page.</p>}
+      <small style={{ fontSize: "0.75rem", opacity: 0.75 }}>We'll email you when Clarity Pro™ opens. No payment is taken now.</small>
+    </form>
+  );
+}
 
 const Arrow = () => <span aria-hidden="true">↗</span>;
 
@@ -100,7 +141,7 @@ export default function ClarityPro() {
           </p>
           <div className="hero-actions">
             <a className="button button-gold" href="#pricing">
-              Get Clarity Pro™ <Arrow />
+              Join the Clarity Pro™ waitlist
             </a>
             <a className="text-link" href="#clarify">
               See what we clarify <span aria-hidden="true">↓</span>
@@ -378,14 +419,7 @@ export default function ClarityPro() {
               <div><strong>02</strong><span>REFINE</span></div>
               <div><strong>03</strong><span>ACTIVATE</span></div>
             </div>
-            <a
-              className="button button-dark"
-              href={STRIPE_URL}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Start Clarity Pro™ — $497 <Arrow />
-            </a>
+            <ClarityProWaitlist />
           </aside>
         </div>
         <p className="investment-note">
@@ -516,15 +550,9 @@ export default function ClarityPro() {
           gives you the niche, offer, voice, and message to build on—in one
           focused session, delivered in writing.
         </p>
-        <a
-          className="button button-gold button-large"
-          href={STRIPE_URL}
-          target="_blank"
-          rel="noreferrer"
-        >
-          Start Clarity Pro™ — $497 <Arrow />
+        <a className="button button-gold button-large" href="#pricing">
+          Join the Clarity Pro™ waitlist
         </a>
-        <small>Secure one-time checkout via Stripe.</small>
       </section>
 
       {/* Compliance Note */}
