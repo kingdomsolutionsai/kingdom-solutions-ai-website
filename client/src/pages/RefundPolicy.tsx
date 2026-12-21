@@ -37,7 +37,7 @@ export default function RefundPolicy() {
   usePageMeta({
     title: "Refund Policy | Kingdom Solutions AI™",
     description:
-      "Refund policy for all Kingdom Solutions AI™ offers: digital downloads, Clarity Pro™, the 30-Day Business Fast Track™, Victor's Circle Leadership Academy™, Constance™, and Executive AI Strategy. Services provided and digital downloads are non-refundable.",
+      "Refund policy for all Kingdom Solutions AI™ offers: digital downloads, Clarity Pro™, the 30-Day Business Fast Track™, Victor's Circle Leadership Academy™ and Executive AI Strategy. Services provided and digital downloads are non-refundable.",
     canonicalUrl: "https://kingdomsolutionsai.com/refund-policy",
     ogImage: "https://kingdomsolutionsai.com/assets/ksbai-share-1200x630.jpg",
   });
@@ -144,9 +144,9 @@ export default function RefundPolicy() {
                 </p>
               </Section>
 
-              <Section title="Constance™ AI Chief of Staff and Executive AI Strategy">
+              <Section title="Executive AI Strategy">
                 <p>
-                  Constance™ and Executive AI Strategy are consultative offers that begin with a Strategy Call. Scope,
+                  Executive AI Strategy is a consultative offer that begins with a Strategy Call. Scope,
                   pricing, and payment schedule are set out in your proposal, invoice, or service agreement before
                   work begins.
                 </p>
