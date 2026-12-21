@@ -52,6 +52,12 @@ export default function Home() {
         <div className="max-w-[1400px] mx-auto px-6 lg:px-10 relative z-10 py-24 lg:py-36">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
             <div className="lg:col-span-8 lg:col-start-1">
+              <img
+                src="/assets/ksbai-lion-logo-400.png"
+                srcSet="/assets/ksbai-lion-logo-400.png 1x, /assets/ksbai-lion-logo-800.png 2x"
+                alt="Kingdom Solutions Business & AI™ lion and crown logo"
+                className="w-32 h-32 sm:w-40 sm:h-40 lg:w-48 lg:h-48 mb-8 fade-up"
+              />
               <div className="w-16 h-[2px] bg-gold mb-8 fade-up" />
               <p className="editorial-label mb-6 fade-up">For experienced women ready to build from what they know</p>
               <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl xl:text-[4.25rem] font-medium text-charcoal leading-[1.1] mb-8 fade-up">

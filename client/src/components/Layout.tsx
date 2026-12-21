@@ -177,15 +177,16 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           {/* Logo */}
           <Link href="/" className="flex items-center gap-4 group shrink-0 mr-6 lg:mr-10">
             <img
-              src="/assets/ksai-logo-transparent-400_82fa1f46.png"
+              src="/assets/ksbai-lion-logo-400.png"
+              srcSet="/assets/ksbai-lion-logo-400.png 1x, /assets/ksbai-lion-logo-800.png 2x"
               alt="Kingdom Solutions Business & AI™"
-              className="w-16 h-16 lg:w-[90px] lg:h-[90px] transition-transform duration-300 group-hover:scale-105"
+              className="w-16 h-16 lg:w-[90px] lg:h-[90px] shrink-0 transition-transform duration-300 group-hover:scale-105"
             />
-            <div className="hidden sm:flex flex-col">
-              <span className="font-body text-base lg:text-lg font-bold tracking-[0.08em] uppercase text-charcoal leading-tight">
+            <div className="flex flex-col">
+              <span className="font-body text-sm sm:text-base lg:text-lg font-bold tracking-[0.08em] uppercase text-charcoal leading-tight">
                 Kingdom Solutions
               </span>
-              <span className="font-body text-base lg:text-lg font-bold tracking-[0.08em] uppercase text-gold leading-tight">
+              <span className="font-body text-sm sm:text-base lg:text-lg font-bold tracking-[0.08em] uppercase text-gold leading-tight">
                 Business &amp; AI™
               </span>
             </div>
@@ -291,7 +292,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               <div className="flex items-center gap-5 mb-8">
                 <div className="w-[80px] h-[80px] rounded-full bg-cream flex items-center justify-center shrink-0">
                   <img
-                    src="/assets/ksai-logo-transparent-400_82fa1f46.png"
+                    src="/assets/ksbai-lion-logo-400.png"
                     alt="Kingdom Solutions Business & AI™"
                     className="w-[68px] h-[68px]"
                   />
