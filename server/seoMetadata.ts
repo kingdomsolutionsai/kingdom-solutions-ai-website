@@ -200,10 +200,10 @@ const ROUTE_METADATA: Record<string, PageMeta> = {
   },
   "/terms": {
     title: "Terms of Service — Kingdom Solutions Business & AI™",
-    description: "Terms of Service for Kingdom Solutions Business & AI™ products and advisory services including Clarity Pro™, Constance™, and Executive AI Strategy.",
+    description: "Terms of Service for Kingdom Solutions Business & AI™ products and advisory services including Clarity Pro™ and Executive AI Strategy.",
     canonicalUrl: `${BASE_URL}/terms`,
     ogTitle: "Terms of Service — Kingdom Solutions Business & AI™",
-    ogDescription: "Terms of Service for Kingdom Solutions Business & AI™ products and advisory services including Clarity Pro™, Constance™, and Executive AI Strategy.",
+    ogDescription: "Terms of Service for Kingdom Solutions Business & AI™ products and advisory services including Clarity Pro™ and Executive AI Strategy.",
     ogUrl: `${BASE_URL}/terms`,
     ogType: "website",
     ogImage: `${BASE_URL}/assets/ksbai-share-1200x630.jpg`,
