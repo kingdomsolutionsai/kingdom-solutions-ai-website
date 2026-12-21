@@ -5,7 +5,7 @@ import { Link } from "wouter";
 export default function Terms() {
   usePageMeta({
     title: "Terms of Service | Kingdom Solutions AI™",
-    description: "Terms of Service for Kingdom Solutions AI™ products, programs, and advisory services, including Clarity Pro™, the 30-Day Business Fast Track™, Victor's Circle Leadership Academy™, Constance™, and Executive AI Strategy.",
+    description: "Terms of Service for Kingdom Solutions AI™ products, programs, and advisory services, including Clarity Pro™, the 30-Day Business Fast Track™, Victor's Circle Leadership Academy™ and Executive AI Strategy.",
     canonicalUrl: "https://kingdomsolutionsai.com/terms",
     ogImage: "https://kingdomsolutionsai.com/assets/ksbai-share-1200x630.jpg",
   });
@@ -27,7 +27,7 @@ export default function Terms() {
 
             <div className="space-y-10 font-body text-base text-charcoal-light leading-relaxed">
               <p>
-                Welcome to Kingdom Solutions AI™. These Terms of Service govern your use of the Kingdom Solutions AI™ website, forms, digital products, AI-supported systems, strategy services, and related offers, including Clarity Pro™, the 30-Day Business Fast Track™, Victor's Circle Leadership Academy™, Constance™ AI Chief of Staff, Capacity Leak Audit™, Executive AI Strategy, and our digital products.
+                Welcome to Kingdom Solutions AI™. These Terms of Service govern your use of the Kingdom Solutions AI™ website, forms, digital products, AI-supported systems, strategy services, and related offers, including Clarity Pro™, the 30-Day Business Fast Track™, Victor's Circle Leadership Academy™, Capacity Leak Audit™, Executive AI Strategy, and our digital products.
               </p>
               <p>
                 By accessing this website, submitting a form, purchasing a product, booking a strategy call, or using any Kingdom Solutions AI™ service, you agree to these Terms.
@@ -107,7 +107,7 @@ export default function Terms() {
                   Payments are processed through Stripe or another secure payment provider. Self-serve offers such as Clarity Pro™ and digital products may be purchased directly at checkout.
                 </p>
                 <p className="mt-4">
-                  Programs such as the 30-Day Business Fast Track™ and Victor's Circle Leadership Academy™ begin with a conversation to confirm fit. Payment is completed through a private payment link shared after that conversation. Higher-touch offers such as Constance™ AI Chief of Staff and Executive AI Strategy require a strategy call and a proposal, agreement, or invoice before work begins.
+                  Programs such as the 30-Day Business Fast Track™ and Victor's Circle Leadership Academy™ begin with a conversation to confirm fit. Payment is completed through a private payment link shared after that conversation. Executive AI Strategy requires a strategy call and a proposal, agreement, or invoice before work begins.
                 </p>
                 <p className="mt-4">
                   <strong className="text-charcoal">Payment plans.</strong> Where a program is offered in more than one payment, choosing a payment plan is a commitment to pay the full program price. You authorize the payment provider to save your payment method and charge each remaining payment automatically on the dates shown at enrollment. If a payment fails, it may be retried, and sessions, support, and access may be paused until it is completed. The remaining balance stays due even if you stop participating.
@@ -153,7 +153,7 @@ export default function Terms() {
               <div>
                 <h2 className="font-display text-xl font-medium text-charcoal mb-4">10. Intellectual Property</h2>
                 <p>
-                  The Kingdom Solutions AI™ name, Clarity Pro™, Constance™, Capacity Leak Audit™, Capacity Reset™, 30-Day Business Fast Track™, Right-Order Method™, Victor's Circle Leadership Academy™, Entrepreneur Next Step™ Assessment, website copy, frameworks, systems, prompts, strategy materials, visuals, and related content are owned by Kingdom Solutions AI™ unless otherwise stated.
+                  The Kingdom Solutions AI™ name, Clarity Pro™, Capacity Leak Audit™, Capacity Reset™, 30-Day Business Fast Track™, Right-Order Method™, Victor's Circle Leadership Academy™, Entrepreneur Next Step™ Assessment, website copy, frameworks, systems, prompts, strategy materials, visuals, and related content are owned by Kingdom Solutions AI™ unless otherwise stated.
                 </p>
                 <p className="mt-4">
                   You may not copy, resell, redistribute, reproduce, or package Kingdom Solutions AI™ materials, prompts, frameworks, systems, or content as your own product or service without written permission.
