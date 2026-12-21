@@ -87,7 +87,7 @@ export default function Privacy() {
               </h2>
               <div className="space-y-4 font-body text-base text-charcoal-light leading-relaxed">
                 <p>
-                  Our AI systems (including the Capacity Leak Audit™, Clarity Pro™, and Constance™) operate within clear boundaries:
+                  Our AI systems (including the Capacity Leak Audit™ and Clarity Pro™) operate within clear boundaries:
                 </p>
                 <div className="space-y-2 pl-6">
                   <p>• We do not train AI models on your personal data</p>
