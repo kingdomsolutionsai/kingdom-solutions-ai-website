@@ -22,7 +22,32 @@ import { calculateAssessment, assessmentResultLabel } from "../shared/entreprene
 
 import { EVERGREEN_LIST, listForAssessment, requestDoi, requestMarketingConsent } from "./marketingDoi";
 import { HANDBOOK_DOWNLOAD_PAGE, HANDBOOK_PDF_PATH, type HandbookDelivery } from "../shared/handbook";
-import { siteOrigin } from "./previewSafety";
+import { isRenderPreview, siteOrigin } from "./previewSafety";
+
+// Dedicated release notifications only. Never enroll in the evergreen sequence.
+async function saveClaritySignup(email: string) {
+  const key = process.env.BREVO_API_KEY;
+  const list = 46;
+  if (isRenderPreview() || !key) {
+    throw new Error("Waitlist unavailable");
+  }
+  const destination = await fetch("https://api.brevo.com/v3/contacts/lists/" + list, {
+    headers: { "api-key": key },
+    signal: AbortSignal.timeout(5000)
+  });
+  if (!destination.ok) throw new Error("Waitlist lookup failed");
+  const target = await destination.json();
+  if (target.id !== list || target.name !== "Kingdom Solutions: Clarity Pro Waitlist (release only)") {
+    throw new Error("Waitlist mismatch");
+  }
+  const response = await fetch("https://api.brevo.com/v3/contacts", {
+    method: "POST",
+    headers: { "api-key": key, "Content-Type": "application/json" },
+    body: JSON.stringify({ email, listIds: [list], updateEnabled: true }),
+    signal: AbortSignal.timeout(8000)
+  });
+  if (!response.ok) throw new Error("Waitlist storage failed");
+}
 
 // Backup delivery email, used only when no confirmation email is sent.
 export function formatHandbookEmail(firstName: string): string {
@@ -151,23 +176,26 @@ export const formsRouter = router({
     .input(
       z.object({
         firstName: z.string().trim().min(1).max(100),
+        releaseConsent: z.literal(true),
         email: z.string().trim().email().max(254),
       })
     )
     .mutation(async ({ input }) => {
+      await saveClaritySignup(input.email.trim().toLowerCase());
       const notified = await sendBrevoEmail({
         to: OWNER,
         subject: "New Clarity Pro™ Waitlist Signup",
         htmlContent: formatClarityProWaitlistOwnerEmail(input),
         replyToEmail: input.email,
         replyToName: input.firstName,
-      });
+      }).catch(() => false);
       const participantNotified = await sendBrevoEmail({
         to: { email: input.email, name: input.firstName },
         subject: "You're on the Clarity Pro™ waitlist",
         htmlContent: formatClarityProWaitlistParticipantEmail(input),
-      });
-      return { success: true, notified, participantNotified };
+      }).catch(() => false);
+      if (!notified) console.warn("Clarity waitlist saved but owner notification failed");
+      return { success: true, participantNotified };
     }),
 
   submitContact: publicProcedure
