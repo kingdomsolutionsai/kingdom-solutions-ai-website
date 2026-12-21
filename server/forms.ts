@@ -27,9 +27,18 @@ import { isRenderPreview, siteOrigin } from "./previewSafety";
 // Dedicated release notifications only. Never enroll in the evergreen sequence.
 async function saveClaritySignup(email: string) {
   const key = process.env.BREVO_API_KEY;
-  const list = Number(process.env.BREVO_CLARITY_WAITLIST_ID);
-  if (isRenderPreview() || !key || !Number.isSafeInteger(list) || list < 1 || list === EVERGREEN_LIST) {
+  const list = 46;
+  if (isRenderPreview() || !key) {
     throw new Error("Waitlist unavailable");
+  }
+  const destination = await fetch("https://api.brevo.com/v3/contacts/lists/" + list, {
+    headers: { "api-key": key },
+    signal: AbortSignal.timeout(5000)
+  });
+  if (!destination.ok) throw new Error("Waitlist lookup failed");
+  const target = await destination.json();
+  if (target.id !== list || target.name !== "Kingdom Solutions: Clarity Pro Waitlist (release only)") {
+    throw new Error("Waitlist mismatch");
   }
   const response = await fetch("https://api.brevo.com/v3/contacts", {
     method: "POST",
