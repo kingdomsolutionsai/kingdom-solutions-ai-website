@@ -39,7 +39,7 @@ export default function RefundPolicy() {
     description:
       "Refund policy for all Kingdom Solutions AI™ offers: digital downloads, Clarity Pro™, the 30-Day Business Fast Track™, Victor's Circle Leadership Academy™, Constance™, and Executive AI Strategy. Services provided and digital downloads are non-refundable.",
     canonicalUrl: "https://kingdomsolutionsai.com/refund-policy",
-    ogImage: "https://kingdomsolutionsai.com/assets/ksai-logo-transparent-400_82fa1f46.png",
+    ogImage: "https://kingdomsolutionsai.com/assets/ksbai-share-1200x630.jpg",
   });
   const revealRef = useScrollReveal();
 

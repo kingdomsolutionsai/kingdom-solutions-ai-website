@@ -28,7 +28,7 @@ export default function EntrepreneurAssessment() {
       "Find the gap in your Direction, Offer, Audience, or Structure and the next step to build your business in the right order. Free, about three minutes.",
     canonicalUrl: "https://kingdomsolutionsai.com/entrepreneur-assessment",
     ogImage:
-      "https://kingdomsolutionsai.com/assets/ksai-logo-transparent-400_82fa1f46.png",
+      "https://www.kingdomsolutionsai.com/assets/ksbai-share-1200x630.jpg",
   });
   const revealRef = useScrollReveal();
   const headingRef = useRef<HTMLHeadingElement>(null);

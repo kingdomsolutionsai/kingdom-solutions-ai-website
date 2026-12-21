@@ -9,7 +9,7 @@ export default function StrategyCall() {
     title: "Book a Strategy Call — Kingdom Solutions AI™",
     description: "Book a private strategy call with Tabitha Rector to identify whether your next step is business clarity, guided implementation, or human-authorized AI support.",
     canonicalUrl: "https://kingdomsolutionsai.com/strategy-call",
-    ogImage: "https://kingdomsolutionsai.com/assets/ksai-logo-transparent-400_82fa1f46.png",
+    ogImage: "https://kingdomsolutionsai.com/assets/ksbai-share-1200x630.jpg",
   });
   const revealRef = useScrollReveal();
 

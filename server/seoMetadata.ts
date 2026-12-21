@@ -8,6 +8,8 @@
  * The client-side usePageMeta hook still runs for SPA navigation.
  */
 
+import { CRAWLER_SNAPSHOTS } from "./crawlerSnapshots";
+
 const BASE_URL = "https://www.kingdomsolutionsai.com";
 
 interface PageMeta {
@@ -65,11 +67,11 @@ const ROUTE_METADATA: Record<string, PageMeta> = {
     ogDescription: "Discover why the order of building matters with Tabitha Rector, Kingdom Solutions Business & AI™.",
     ogUrl: `${BASE_URL}/video-experience`,
     ogType: "website",
-    ogImage: `${BASE_URL}/assets/ksai-logo-transparent-400_82fa1f46.png`,
+    ogImage: `${BASE_URL}/assets/ksbai-share-1200x630.jpg`,
     twitterCard: "summary_large_image",
     twitterTitle: "Build in the Right Order™ — A Sneak Peek",
     twitterDescription: "A free preview of the four business gaps, the right order, and eight foundational systems.",
-    twitterImage: `${BASE_URL}/assets/ksai-logo-transparent-400_82fa1f46.png`,
+    twitterImage: `${BASE_URL}/assets/ksbai-share-1200x630.jpg`,
   },
   "/video-experience/watch": {
     title: "Private Video Viewing | Build in the Right Order™",
@@ -79,11 +81,11 @@ const ROUTE_METADATA: Record<string, PageMeta> = {
     ogDescription: "Verified access required.",
     ogUrl: `${BASE_URL}/video-experience/watch`,
     ogType: "website",
-    ogImage: `${BASE_URL}/assets/ksai-logo-transparent-400_82fa1f46.png`,
-    twitterCard: "summary",
+    ogImage: `${BASE_URL}/assets/ksbai-share-1200x630.jpg`,
+    twitterCard: "summary_large_image",
     twitterTitle: "Private Video Viewing",
     twitterDescription: "Verified access required.",
-    twitterImage: `${BASE_URL}/assets/ksai-logo-transparent-400_82fa1f46.png`,
+    twitterImage: `${BASE_URL}/assets/ksbai-share-1200x630.jpg`,
   },
   "/": {
     title: "Business Strategy for Experienced Women | Kingdom Solutions Business & AI",
@@ -93,11 +95,11 @@ const ROUTE_METADATA: Record<string, PageMeta> = {
     ogDescription: "Turn your professional expertise into a consulting or service business built in the right order. Business strategy first, with practical AI to increase capacity.",
     ogUrl: `${BASE_URL}/`,
     ogType: "website",
-    ogImage: `${BASE_URL}/assets/ksai-logo-transparent-400_82fa1f46.png`,
+    ogImage: `${BASE_URL}/assets/ksbai-share-1200x630.jpg`,
     twitterCard: "summary_large_image",
     twitterTitle: "Business Strategy for Experienced Women | Kingdom Solutions Business & AI",
     twitterDescription: "Turn your professional expertise into a consulting or service business built in the right order. Business strategy first, with practical AI to increase capacity.",
-    twitterImage: `${BASE_URL}/assets/ksai-logo-transparent-400_82fa1f46.png`,
+    twitterImage: `${BASE_URL}/assets/ksbai-share-1200x630.jpg`,
   },
   "/about": {
     title: "Tabitha Rector | Business & Entrepreneurship Strategist",
@@ -121,11 +123,11 @@ const ROUTE_METADATA: Record<string, PageMeta> = {
     ogDescription: "A private positioning experience that turns expertise into a clear niche, credible offer, distinct voice, and message buyers understand.",
     ogUrl: `${BASE_URL}/clarity-pro`,
     ogType: "website",
-    ogImage: `${BASE_URL}/assets/clarity-visual_f897fefc.png`,
+    ogImage: `${BASE_URL}/assets/clarity-visual-1200.jpg`,
     twitterCard: "summary_large_image",
     twitterTitle: "Clarity Pro™ — Strategic Clarity & Content System | Kingdom Solutions Business & AI™",
     twitterDescription: "Turn your expertise into a clear niche, credible offer, distinct voice, and message buyers understand.",
-    twitterImage: `${BASE_URL}/assets/clarity-visual_f897fefc.png`,
+    twitterImage: `${BASE_URL}/assets/clarity-visual-1200.jpg`,
   },
   "/executive-ai-strategy": {
     title: "Executive AI Strategy — Custom AI Systems Advisory | Kingdom Solutions Business & AI™",
@@ -135,11 +137,11 @@ const ROUTE_METADATA: Record<string, PageMeta> = {
     ogDescription: "Executive AI Strategy is the premium advisory layer for leaders who need a custom AI systems roadmap, Capacity Reset™ methodology, and deeper implementation planning.",
     ogUrl: `${BASE_URL}/executive-ai-strategy`,
     ogType: "website",
-    ogImage: `${BASE_URL}/assets/ksai-logo-transparent-400_82fa1f46.png`,
+    ogImage: `${BASE_URL}/assets/ksbai-share-1200x630.jpg`,
     twitterCard: "summary_large_image",
     twitterTitle: "Executive AI Strategy — Custom AI Systems Advisory | Kingdom Solutions Business & AI™",
     twitterDescription: "Premium advisory for leaders who need a custom AI systems roadmap and deeper implementation planning.",
-    twitterImage: `${BASE_URL}/assets/ksai-logo-transparent-400_82fa1f46.png`,
+    twitterImage: `${BASE_URL}/assets/ksbai-share-1200x630.jpg`,
   },
   "/capacity-leak-audit": {
     title: "Capacity Leak Audit™ — Find Where Your Business Is Leaking | Kingdom Solutions Business & AI™",
@@ -149,11 +151,11 @@ const ROUTE_METADATA: Record<string, PageMeta> = {
     ogDescription: "The Capacity Leak Audit™ helps leaders identify where time, clarity, focus, follow-up, or revenue is leaking — so you can build the right system next.",
     ogUrl: `${BASE_URL}/capacity-leak-audit`,
     ogType: "website",
-    ogImage: `${BASE_URL}/assets/capacity-audit-visual_7655f585.png`,
+    ogImage: `${BASE_URL}/assets/capacity-audit-visual-1200.jpg`,
     twitterCard: "summary_large_image",
     twitterTitle: "Capacity Leak Audit™ — Find Where Your Business Is Leaking | Kingdom Solutions Business & AI™",
     twitterDescription: "Identify where time, clarity, focus, follow-up, or revenue is leaking — so you can build the right system next.",
-    twitterImage: `${BASE_URL}/assets/capacity-audit-visual_7655f585.png`,
+    twitterImage: `${BASE_URL}/assets/capacity-audit-visual-1200.jpg`,
   },
   "/contact": {
     title: "Contact Kingdom Solutions Business & AI™ — Reach Tabitha Rector",
@@ -163,11 +165,11 @@ const ROUTE_METADATA: Record<string, PageMeta> = {
     ogDescription: "Reach Tabitha Rector about business-building support and human-authorized AI systems from Kingdom Solutions Business & AI™.",
     ogUrl: `${BASE_URL}/contact`,
     ogType: "website",
-    ogImage: `${BASE_URL}/assets/ksai-logo-transparent-400_82fa1f46.png`,
+    ogImage: `${BASE_URL}/assets/ksbai-share-1200x630.jpg`,
     twitterCard: "summary_large_image",
     twitterTitle: "Contact Kingdom Solutions Business & AI™ — Reach Tabitha Rector",
     twitterDescription: "Reach Tabitha Rector about business-building support and human-authorized AI systems from Kingdom Solutions Business & AI™.",
-    twitterImage: `${BASE_URL}/assets/ksai-logo-transparent-400_82fa1f46.png`,
+    twitterImage: `${BASE_URL}/assets/ksbai-share-1200x630.jpg`,
   },
   "/strategy-call": {
     title: "Book a Strategy Call — Kingdom Solutions Business & AI™",
@@ -177,11 +179,11 @@ const ROUTE_METADATA: Record<string, PageMeta> = {
     ogDescription: "Identify whether your next step is business clarity, guided implementation, or human-authorized AI support.",
     ogUrl: `${BASE_URL}/strategy-call`,
     ogType: "website",
-    ogImage: `${BASE_URL}/assets/ksai-logo-transparent-400_82fa1f46.png`,
+    ogImage: `${BASE_URL}/assets/ksbai-share-1200x630.jpg`,
     twitterCard: "summary_large_image",
     twitterTitle: "Book a Strategy Call — Kingdom Solutions Business & AI™",
     twitterDescription: "Identify whether your next step is business clarity, guided implementation, or human-authorized AI support.",
-    twitterImage: `${BASE_URL}/assets/ksai-logo-transparent-400_82fa1f46.png`,
+    twitterImage: `${BASE_URL}/assets/ksbai-share-1200x630.jpg`,
   },
   "/privacy": {
     title: "Privacy Policy & Data Boundaries — Kingdom Solutions Business & AI™",
@@ -191,11 +193,11 @@ const ROUTE_METADATA: Record<string, PageMeta> = {
     ogDescription: "How Kingdom Solutions Business & AI™ protects your data, respects your boundaries, and maintains ethical AI practices.",
     ogUrl: `${BASE_URL}/privacy`,
     ogType: "website",
-    ogImage: `${BASE_URL}/assets/ksai-logo-transparent-400_82fa1f46.png`,
-    twitterCard: "summary",
+    ogImage: `${BASE_URL}/assets/ksbai-share-1200x630.jpg`,
+    twitterCard: "summary_large_image",
     twitterTitle: "Privacy Policy & Data Boundaries — Kingdom Solutions Business & AI™",
     twitterDescription: "How Kingdom Solutions Business & AI™ protects your data, respects your boundaries, and maintains ethical AI practices.",
-    twitterImage: `${BASE_URL}/assets/ksai-logo-transparent-400_82fa1f46.png`,
+    twitterImage: `${BASE_URL}/assets/ksbai-share-1200x630.jpg`,
   },
   "/terms": {
     title: "Terms of Service — Kingdom Solutions Business & AI™",
@@ -205,11 +207,11 @@ const ROUTE_METADATA: Record<string, PageMeta> = {
     ogDescription: "Terms of Service for Kingdom Solutions Business & AI™ products and advisory services including Clarity Pro™, Constance™, and Executive AI Strategy.",
     ogUrl: `${BASE_URL}/terms`,
     ogType: "website",
-    ogImage: `${BASE_URL}/assets/ksai-logo-transparent-400_82fa1f46.png`,
-    twitterCard: "summary",
+    ogImage: `${BASE_URL}/assets/ksbai-share-1200x630.jpg`,
+    twitterCard: "summary_large_image",
     twitterTitle: "Terms of Service — Kingdom Solutions Business & AI™",
     twitterDescription: "Terms of Service for Kingdom Solutions Business & AI™ products and advisory services.",
-    twitterImage: `${BASE_URL}/assets/ksai-logo-transparent-400_82fa1f46.png`,
+    twitterImage: `${BASE_URL}/assets/ksbai-share-1200x630.jpg`,
   },
    "/refund-policy": {
     title: "Refund Policy — Kingdom Solutions Business & AI™",
@@ -219,11 +221,11 @@ const ROUTE_METADATA: Record<string, PageMeta> = {
     ogDescription: "Refund policy for Kingdom Solutions Business & AI™ products including Clarity Pro™ Starter, Guided, and Buildout tiers.",
     ogUrl: `${BASE_URL}/refund-policy`,
     ogType: "website",
-    ogImage: `${BASE_URL}/assets/ksai-logo-transparent-400_82fa1f46.png`,
-    twitterCard: "summary",
+    ogImage: `${BASE_URL}/assets/ksbai-share-1200x630.jpg`,
+    twitterCard: "summary_large_image",
     twitterTitle: "Refund Policy — Kingdom Solutions Business & AI™",
     twitterDescription: "Refund policy for Kingdom Solutions Business & AI™ products including Clarity Pro™ Starter, Guided, and Buildout tiers.",
-    twitterImage: `${BASE_URL}/assets/ksai-logo-transparent-400_82fa1f46.png`,
+    twitterImage: `${BASE_URL}/assets/ksbai-share-1200x630.jpg`,
   },
   "/handbook": {
     title: "The Right-Order Business Starter Handbook™ | Free Guide",
@@ -233,11 +235,11 @@ const ROUTE_METADATA: Record<string, PageMeta> = {
     ogDescription: "A practical guide to the systems and sequence behind a clear, compliant, revenue-ready business.",
     ogUrl: `${BASE_URL}/handbook`,
     ogType: "website",
-    ogImage: `${BASE_URL}/assets/ksai-logo-transparent-400_82fa1f46.png`,
+    ogImage: `${BASE_URL}/assets/ksbai-share-1200x630.jpg`,
     twitterCard: "summary_large_image",
     twitterTitle: "The Right-Order Business Starter Handbook™ | Kingdom Solutions Business & AI™",
     twitterDescription: "A practical guide to the systems and sequence behind a clear, compliant, revenue-ready business.",
-    twitterImage: `${BASE_URL}/assets/ksai-logo-transparent-400_82fa1f46.png`,
+    twitterImage: `${BASE_URL}/assets/ksbai-share-1200x630.jpg`,
   },
   "/handbook-download": {
     title: "Your Right-Order Business Starter Handbook™ | Kingdom Solutions Business & AI™",
@@ -247,11 +249,11 @@ const ROUTE_METADATA: Record<string, PageMeta> = {
     ogDescription: "A practical guide to the systems and sequence behind a clear, compliant, revenue-ready business.",
     ogUrl: `${BASE_URL}/handbook`,
     ogType: "website",
-    ogImage: `${BASE_URL}/assets/ksai-logo-transparent-400_82fa1f46.png`,
-    twitterCard: "summary",
+    ogImage: `${BASE_URL}/assets/ksbai-share-1200x630.jpg`,
+    twitterCard: "summary_large_image",
     twitterTitle: "The Right-Order Business Starter Handbook™ | Kingdom Solutions Business & AI™",
     twitterDescription: "A practical guide to the systems and sequence behind a clear, compliant, revenue-ready business.",
-    twitterImage: `${BASE_URL}/assets/ksai-logo-transparent-400_82fa1f46.png`,
+    twitterImage: `${BASE_URL}/assets/ksbai-share-1200x630.jpg`,
   },
   "/subscribe-confirmed": {
     title: "Email Confirmed | Kingdom Solutions Business & AI™",
@@ -261,11 +263,11 @@ const ROUTE_METADATA: Record<string, PageMeta> = {
     ogDescription: "Practical business-building guidance for experienced women.",
     ogUrl: `${BASE_URL}/`,
     ogType: "website",
-    ogImage: `${BASE_URL}/assets/ksai-logo-transparent-400_82fa1f46.png`,
-    twitterCard: "summary",
+    ogImage: `${BASE_URL}/assets/ksbai-share-1200x630.jpg`,
+    twitterCard: "summary_large_image",
     twitterTitle: "Kingdom Solutions Business & AI™",
     twitterDescription: "Practical business-building guidance for experienced women.",
-    twitterImage: `${BASE_URL}/assets/ksai-logo-transparent-400_82fa1f46.png`,
+    twitterImage: `${BASE_URL}/assets/ksbai-share-1200x630.jpg`,
   },
   "/entrepreneur-assessment": {
     title: "Entrepreneur Next Step™ Assessment | Find Your Business Gap",
@@ -277,13 +279,13 @@ const ROUTE_METADATA: Record<string, PageMeta> = {
       "Find the gap. Close the right gap. Build what's next. A free, three-minute assessment of Direction, Offer, Audience, and Structure.",
     ogUrl: `${BASE_URL}/entrepreneur-assessment`,
     ogType: "website",
-    ogImage: `${BASE_URL}/assets/ksai-logo-transparent-400_82fa1f46.png`,
+    ogImage: `${BASE_URL}/assets/ksbai-share-1200x630.jpg`,
     twitterCard: "summary_large_image",
     twitterTitle:
       "Entrepreneur Next Step™ Assessment | Find Your Business Gap",
     twitterDescription:
       "Find the gap. Close the right gap. Build what's next. A free, three-minute assessment of Direction, Offer, Audience, and Structure.",
-    twitterImage: `${BASE_URL}/assets/ksai-logo-transparent-400_82fa1f46.png`,
+    twitterImage: `${BASE_URL}/assets/ksbai-share-1200x630.jpg`,
   },
   "/business-fast-track": {
     title: "30-Day Business Fast Track™ | Build a Clear Offer & Client Path",
@@ -293,11 +295,11 @@ const ROUTE_METADATA: Record<string, PageMeta> = {
     ogDescription: "Business strategy for experienced women starting or refining a consulting or service business. Clarify your offer, message, and practical path to clients in 30 days.",
     ogUrl: `${BASE_URL}/business-fast-track`,
     ogType: "website",
-    ogImage: `${BASE_URL}/assets/ksai-logo-transparent-400_82fa1f46.png`,
+    ogImage: `${BASE_URL}/assets/ksbai-share-1200x630.jpg`,
     twitterCard: "summary_large_image",
     twitterTitle: "30-Day Business Fast Track™ | Build Your Business in the Right Order",
     twitterDescription: "Business strategy for experienced women starting or refining a consulting or service business. Clarify your offer, message, and practical path to clients in 30 days.",
-    twitterImage: `${BASE_URL}/assets/ksai-logo-transparent-400_82fa1f46.png`,
+    twitterImage: `${BASE_URL}/assets/ksbai-share-1200x630.jpg`,
   },
   "/victors-circle-leadership-academy": {
     title: "Victor's Circle Leadership Academy™ — Christ-Centered Leadership for Women | Kingdom Solutions Business & AI™",
@@ -307,11 +309,11 @@ const ROUTE_METADATA: Record<string, PageMeta> = {
     ogDescription: "A Christ-centered leadership formation program for Christian women entrepreneurs. Now accepting applications for the February 2027 cohort.",
     ogUrl: `${BASE_URL}/victors-circle-leadership-academy`,
     ogType: "website",
-    ogImage: `${BASE_URL}/assets/ksai-logo-transparent-400_82fa1f46.png`,
+    ogImage: `${BASE_URL}/assets/ksbai-share-1200x630.jpg`,
     twitterCard: "summary_large_image",
     twitterTitle: "Victor's Circle Leadership Academy™ — Christ-Centered Leadership for Women",
     twitterDescription: "A Christ-centered leadership formation program for Christian women entrepreneurs. Now accepting applications for the February 2027 cohort.",
-    twitterImage: `${BASE_URL}/assets/ksai-logo-transparent-400_82fa1f46.png`,
+    twitterImage: `${BASE_URL}/assets/ksbai-share-1200x630.jpg`,
   },
 };
 /** The set of known public routes that should return HTTP 200 */
@@ -438,6 +440,25 @@ export function injectSeoMetadata(html: string, requestUrl: string): string {
       /<\/head>/,
       `    <script type="application/ld+json">${serviceJson}</script>\n  </head>`
     );
+  }
+
+  // Readable page content for crawlers that do not run JavaScript (most AI
+  // answer engines). React replaces it as soon as the app starts.
+  const snapshot = CRAWLER_SNAPSHOTS[path];
+  if (snapshot) {
+    html = html.replace('<div id="root"></div>', () => `<div id="root">${snapshot.html}</div>`);
+    if (snapshot.faqs.length) {
+      const faqJson = JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: snapshot.faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      }).replace(/</g, "\\u003c");
+      html = html.replace(/<\/head>/, () => `    <script type="application/ld+json">${faqJson}</script>\n  </head>`);
+    }
   }
 
   return html;

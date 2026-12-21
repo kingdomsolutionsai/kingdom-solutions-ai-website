@@ -12,7 +12,7 @@ export default function VideoExperience() {
     title: "Build in the Right Order™ | Free Video Experience | Kingdom Solutions Business & AI",
     description: "Watch a selected educational experience from Tabitha Rector's webinar and learn how to identify your business's next right step.",
     canonicalUrl: "https://www.kingdomsolutionsai.com/video-experience",
-    ogImage: "https://www.kingdomsolutionsai.com/assets/ksai-logo-transparent-400_82fa1f46.png",
+    ogImage: "https://www.kingdomsolutionsai.com/assets/ksbai-share-1200x630.jpg",
   });
   const [form, setForm] = useState({ firstName: "", email: "", marketingConsent: false, companyUrl: "" });
   const [sent, setSent] = useState(false);
@@ -84,7 +84,7 @@ export function VideoExperienceWatch() {
     title: "Your Private Viewing | Build in the Right Order™",
     description: "Your private Kingdom Solutions AI video experience.",
     canonicalUrl: "https://www.kingdomsolutionsai.com/video-experience/watch",
-    ogImage: "https://www.kingdomsolutionsai.com/assets/ksai-logo-transparent-400_82fa1f46.png",
+    ogImage: "https://www.kingdomsolutionsai.com/assets/ksbai-share-1200x630.jpg",
   });
   const ticket = new URLSearchParams(window.location.search).get("ticket") || "";
   const mutation = trpc.videoExperience.redeemAccess.useMutation();

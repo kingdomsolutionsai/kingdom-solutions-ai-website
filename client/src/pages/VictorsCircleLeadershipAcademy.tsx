@@ -50,7 +50,7 @@ export default function VictorsCircleLeadershipAcademy() {
     description:
       "Victor's Circle Leadership Academy™ is a Christ-centered leadership formation program for Christian women in leadership. Now accepting applications for the February 2027 cohort.",
     canonicalUrl: "https://kingdomsolutionsai.com/victors-circle-leadership-academy",
-    ogImage: "https://kingdomsolutionsai.com/assets/ksai-logo-transparent-400_82fa1f46.png",
+    ogImage: "https://kingdomsolutionsai.com/assets/ksbai-share-1200x630.jpg",
   });
 
   const [form, setForm] = useState({

@@ -85,7 +85,7 @@ export default function CapacityLeakAudit() {
     description:
       "The Capacity Leak Audit™ pinpoints whether your time, leads, or revenue is leaking through clarity, pipeline, or operations — and routes you to the right next step. Free strategic diagnostic from Kingdom Solutions AI™.",
     canonicalUrl: "https://kingdomsolutionsai.com/capacity-leak-audit",
-    ogImage: "https://kingdomsolutionsai.com/assets/capacity-audit-visual_7655f585.png",
+    ogImage: "https://kingdomsolutionsai.com/assets/capacity-audit-visual-1200.jpg",
   });
 
   type Step = "intro" | number | "capture" | "result";

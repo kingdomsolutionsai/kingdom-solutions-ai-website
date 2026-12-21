@@ -10,7 +10,7 @@ export default function Handbook() {
     description:
       "Get the free Right-Order Business Starter Handbook™, a practical guide to building a clear, compliant, revenue-ready business without the overwhelm.",
     canonicalUrl: "https://www.kingdomsolutionsai.com/handbook",
-    ogImage: "https://www.kingdomsolutionsai.com/assets/ksai-logo-transparent-400_82fa1f46.png",
+    ogImage: "https://www.kingdomsolutionsai.com/assets/ksbai-share-1200x630.jpg",
   });
 
   const revealRef = useScrollReveal();
@@ -21,7 +21,7 @@ export default function Handbook() {
         <div className="container">
           <div className="max-w-3xl mx-auto text-center fade-up">
             <img
-              src="/assets/ksai-logo-transparent-400_82fa1f46.png"
+              src="/assets/ksbai-lion-logo-400.png"
               alt="Kingdom Solutions Business & AI™"
               className="w-16 h-16 mx-auto mb-6"
             />

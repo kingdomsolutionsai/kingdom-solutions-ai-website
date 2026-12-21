@@ -22,7 +22,7 @@ export default function Q1WorkshopInvitation({ compact = false }: { compact?: bo
       <div className="q1-workshop__inner">
         {!compact && (
           <div className="q1-workshop__art" aria-hidden="true">
-            <img src="/assets/ksai-logo-transparent-400_82fa1f46.png" alt="" width="108" height="108" />
+            <img src="/assets/ksbai-lion-logo-400.png" alt="" width="108" height="108" />
             <div className="q1-workshop__brand">Kingdom Solutions<br/><small>Business &amp; AI™</small></div>
             <div className="q1-workshop__name">Q1 READY</div>
             <div className="q1-workshop__ribbon">The Business Fast Track Workshop</div>

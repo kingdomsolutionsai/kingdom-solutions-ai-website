@@ -36,7 +36,7 @@ export default function Home() {
     description:
       "Turn your professional expertise into a consulting or service business built in the right order. Business strategy first, with practical AI to increase capacity.",
     canonicalUrl: "https://www.kingdomsolutionsai.com/",
-    ogImage: "https://www.kingdomsolutionsai.com/assets/ksai-logo-transparent-400_82fa1f46.png",
+    ogImage: "https://www.kingdomsolutionsai.com/assets/ksbai-share-1200x630.jpg",
   });
   const revealRef = useScrollReveal();
   const quarter = nextQuarterLabel();
@@ -46,7 +46,7 @@ export default function Home() {
       <section className="relative min-h-[92vh] flex items-center pt-24">
         <div
           className="absolute inset-0 bg-cover bg-center opacity-20"
-          style={{ backgroundImage: "url(/assets/hero-abstract_83e59dd7.png)" }}
+          style={{ backgroundImage: "url(/assets/hero-abstract-1920.webp)" }}
         />
         <div className="absolute inset-0 bg-gradient-to-b from-cream/40 via-cream/75 to-cream" />
         <div className="max-w-[1400px] mx-auto px-6 lg:px-10 relative z-10 py-24 lg:py-36">

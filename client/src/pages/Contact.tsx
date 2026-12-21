@@ -10,7 +10,7 @@ export default function Contact() {
     title: "Contact Kingdom Solutions AI™ — Reach Tabitha Rector",
     description: "Contact Kingdom Solutions AI™ by Tabitha Rector about business-building support, Clarity Pro™, the 30-Day Business Fast Track™, or human-authorized AI systems.",
     canonicalUrl: "https://kingdomsolutionsai.com/contact",
-    ogImage: "https://kingdomsolutionsai.com/assets/ksai-logo-transparent-400_82fa1f46.png",
+    ogImage: "https://kingdomsolutionsai.com/assets/ksbai-share-1200x630.jpg",
   });
   const revealRef = useScrollReveal();
   const [formData, setFormData] = useState({

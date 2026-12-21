@@ -37,7 +37,7 @@ export default function ClarityPro() {
       "og:description": "A private 1:1 clarity engagement that defines your niche, offer, voice, and message — and delivers it in writing.",
       "og:url": "https://kingdomsolutionsai.com/clarity-pro",
       "og:type": "website",
-      "og:image": "https://kingdomsolutionsai.com/assets/constance-lion-crown-circle_b1d9c829.png",
+      "og:image": "https://kingdomsolutionsai.com/assets/lion-crown-circle-630.jpg",
     };
     const createdOg: HTMLMetaElement[] = [];
     Object.entries(ogTags).forEach(([property, content]) => {
@@ -57,7 +57,7 @@ export default function ClarityPro() {
       "twitter:card": "summary_large_image",
       "twitter:title": "Clarity Pro™ — Turn Your Expertise Into a Business People Understand",
       "twitter:description": "A private 1:1 clarity engagement that defines your niche, offer, voice, and message — delivered in writing.",
-      "twitter:image": "https://kingdomsolutionsai.com/assets/constance-lion-crown-circle_b1d9c829.png",
+      "twitter:image": "https://kingdomsolutionsai.com/assets/lion-crown-circle-630.jpg",
     };
     const createdTw: HTMLMetaElement[] = [];
     Object.entries(twitterTags).forEach(([name, content]) => {

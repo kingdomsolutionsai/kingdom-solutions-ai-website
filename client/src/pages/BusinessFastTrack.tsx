@@ -94,7 +94,7 @@ export default function BusinessFastTrack() {
     canonicalUrl: "https://kingdomsolutionsai.com/business-fast-track",
     ogTitle: "30-Day Business Fast Track™ | Build Your Business in the Right Order",
     ogUrl: "https://kingdomsolutionsai.com/business-fast-track",
-    ogImage: "https://kingdomsolutionsai.com/assets/ksai-logo-transparent-400_82fa1f46.png",
+    ogImage: "https://kingdomsolutionsai.com/assets/ksbai-share-1200x630.jpg",
   });
 
   return (

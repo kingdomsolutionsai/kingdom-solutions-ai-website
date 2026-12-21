@@ -7,7 +7,7 @@ export default function Terms() {
     title: "Terms of Service | Kingdom Solutions AI™",
     description: "Terms of Service for Kingdom Solutions AI™ products, programs, and advisory services, including Clarity Pro™, the 30-Day Business Fast Track™, Victor's Circle Leadership Academy™, Constance™, and Executive AI Strategy.",
     canonicalUrl: "https://kingdomsolutionsai.com/terms",
-    ogImage: "https://kingdomsolutionsai.com/assets/ksai-logo-transparent-400_82fa1f46.png",
+    ogImage: "https://kingdomsolutionsai.com/assets/ksbai-share-1200x630.jpg",
   });
   const revealRef = useScrollReveal();
 
