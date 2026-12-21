@@ -55,13 +55,13 @@ const Check = () => (
 
 export default function ClarityPro() {
   useEffect(() => {
-    document.title = "Clarity Pro™ — Strategic Clarity System | Kingdom Solutions AI™";
+    document.title = "Clarity Pro™ | Strategic Clarity System | Kingdom Solutions AI™";
 
     const metaDesc = document.querySelector('meta[name="description"]');
     if (metaDesc) {
       metaDesc.setAttribute(
         "content",
-        "Clarity Pro™ is a private 1:1 session that turns your expertise into a clear niche, offer, voice, and message — delivered to you in writing, so the market finally understands what you do."
+        "Clarity Pro™ is a private 1:1 session that turns your expertise into a clear niche, offer, voice, and message, delivered to you in writing, so the market finally understands what you do."
       );
     }
 
@@ -74,8 +74,8 @@ export default function ClarityPro() {
     canonical.setAttribute("href", "https://kingdomsolutionsai.com/clarity-pro");
 
     const ogTags: Record<string, string> = {
-      "og:title": "Clarity Pro™ — Turn Your Expertise Into a Business People Understand",
-      "og:description": "A private 1:1 clarity engagement that defines your niche, offer, voice, and message — and delivers it in writing.",
+      "og:title": "Clarity Pro™: Turn Your Expertise Into a Business People Understand",
+      "og:description": "A private 1:1 clarity engagement that defines your niche, offer, voice, and message, and delivers it in writing.",
       "og:url": "https://kingdomsolutionsai.com/clarity-pro",
       "og:type": "website",
       "og:image": "https://kingdomsolutionsai.com/assets/lion-crown-circle-630.jpg",
@@ -96,8 +96,8 @@ export default function ClarityPro() {
 
     const twitterTags: Record<string, string> = {
       "twitter:card": "summary_large_image",
-      "twitter:title": "Clarity Pro™ — Turn Your Expertise Into a Business People Understand",
-      "twitter:description": "A private 1:1 clarity engagement that defines your niche, offer, voice, and message — delivered in writing.",
+      "twitter:title": "Clarity Pro™: Turn Your Expertise Into a Business People Understand",
+      "twitter:description": "A private 1:1 clarity engagement that defines your niche, offer, voice, and message, delivered in writing.",
       "twitter:image": "https://kingdomsolutionsai.com/assets/lion-crown-circle-630.jpg",
     };
     const createdTw: HTMLMetaElement[] = [];
@@ -136,7 +136,7 @@ export default function ClarityPro() {
           <p className="hero-lead">
             Clarity Pro™ is a private 1:1 session that defines your niche,
             structures your offer, develops your voice, and sharpens your
-            message—so what you already know becomes something the market can
+            message, so what you already know becomes something the market can
             find, understand, and buy from.
           </p>
           <div className="hero-actions">
@@ -172,11 +172,11 @@ export default function ClarityPro() {
           <div className="priority-block">
             <p>YOUR POSITIONING</p>
             <strong>
-              "I help [specific who] achieve [clear outcome]—without [the usual
+              "I help [specific who] achieve [clear outcome] without [the usual
               struggle]."
             </strong>
             <span>
-              Niche, offer, and message—clarified and delivered in writing.
+              Niche, offer, and message, clarified and delivered in writing.
             </span>
           </div>
           <div className="signal-grid">
@@ -220,7 +220,7 @@ export default function ClarityPro() {
             <em> You are untranslated.</em>
           </h2>
           <p>
-            You are not starting empty—you have years of expertise and lived
+            You are not starting empty. You have years of expertise and lived
             experience. The gap is not competence. It is translation: turning
             what you know into a business people understand.
           </p>
@@ -233,7 +233,7 @@ export default function ClarityPro() {
             <h3>Know exactly who you serve and what you sell.</h3>
             <p>
               Define the person you help and structure your expertise into an
-              offer people understand and want to buy—not a vague menu of
+              offer people understand and want to buy, not a vague menu of
               services.
             </p>
             <div className="mini-visual">
@@ -245,7 +245,7 @@ export default function ClarityPro() {
           <article className="outcome-card">
             <span className="card-number">02</span>
             <p className="card-kicker">VOICE &amp; MESSAGE</p>
-            <h3>Sound like you—and be understood.</h3>
+            <h3>Sound like you, and be understood.</h3>
             <p>
               Develop a distinct business voice and messaging that resonates
               with the right people and differentiates you from the noise.
@@ -262,7 +262,7 @@ export default function ClarityPro() {
             <p className="card-kicker">IN WRITING</p>
             <h3>Walk away with it documented, not just discussed.</h3>
             <p>
-              Your clarity is captured and delivered—so every future post, page,
+              Your clarity is captured and delivered, so every future post, page,
               and conversation is built on something solid.
             </p>
             <ul className="task-list">
@@ -278,10 +278,10 @@ export default function ClarityPro() {
       <section className="capabilities" id="clarify" style={{ scrollMarginTop: "128px" }}>
         <div className="capabilities-copy">
           <p className="eyebrow">ONE GUIDED SESSION</p>
-          <h2>Clarity works from the foundation up—not the content down.</h2>
+          <h2>Clarity works from the foundation up, not the content down.</h2>
           <p className="capabilities-lead">
             When the niche is unclear, the offer is unclear. When the offer is
-            unclear, the message is unclear—and content does not convert, no
+            unclear, the message is unclear, and content does not convert, no
             matter how much you produce. Clarity Pro™ starts at the foundation.
           </p>
           <div className="capability-list">
@@ -311,7 +311,7 @@ export default function ClarityPro() {
                 <h3>Your Voice</h3>
                 <p>
                   Develop and protect a distinct business voice that sounds
-                  unmistakably like you—not a template.
+                  unmistakably like you, not a template.
                 </p>
               </div>
             </article>
@@ -321,7 +321,7 @@ export default function ClarityPro() {
                 <h3>Your Message</h3>
                 <p>
                   Articulate what you do in language that resonates and
-                  differentiates—so people finally get it.
+                  differentiates, so people finally get it.
                 </p>
               </div>
             </article>
@@ -368,7 +368,7 @@ export default function ClarityPro() {
           <p className="eyebrow eyebrow-dark">RESPONSIBLE BY DESIGN</p>
           <h2>Strategy supported by AI. Judgment remains human.</h2>
           <p>
-            Clarity Pro™ helps you analyze, structure, and articulate—but you
+            Clarity Pro™ helps you analyze, structure, and articulate, but you
             decide what fits, what changes, and what moves forward. Please use
             it for strategy and non-sensitive business context only.
           </p>
@@ -387,7 +387,7 @@ export default function ClarityPro() {
           <p className="eyebrow">THE ENGAGEMENT</p>
           <h2>One focused session. One clear direction.</h2>
           <p>
-            Clarity Pro™ is a private, guided engagement with Tabitha—no course
+            Clarity Pro™ is a private, guided engagement with Tabitha, with no course
             to grind through, no group to hide in. You leave with your niche,
             offer, voice, and message clarified, and you leave with it in
             writing.
@@ -412,7 +412,7 @@ export default function ClarityPro() {
             <h3>$497</h3>
             <p>
               A private 1:1 with Tabitha. You leave with your niche, offer,
-              voice, and message—clarified and in writing.
+              voice, and message, clarified and in writing.
             </p>
             <div className="call-outcomes" aria-label="Clarity Pro process">
               <div><strong>01</strong><span>CLARIFY</span></div>
@@ -423,8 +423,8 @@ export default function ClarityPro() {
           </aside>
         </div>
         <p className="investment-note">
-          Want the full build-out—sales page, content plan, and launch-ready
-          assets? That is handled through{" "}
+          Want the full build-out (sales page, content plan, and launch-ready
+          assets)? That is handled through{" "}
           <Link to="/executive-ai-strategy">Executive AI Strategy</Link>. Prefer
           to talk first? <Link to="/strategy-call">Book a strategy call</Link>.
         </p>
@@ -453,7 +453,7 @@ export default function ClarityPro() {
               <li>You want done-for-you content instead of clarity underneath it.</li>
               <li>You want someone else to decide your niche and voice for you.</li>
               <li>
-                You need the full build-out—that is{" "}
+                You need the full build-out. That is{" "}
                 <Link to="/executive-ai-strategy" style={{ color: "var(--c-gold-dark)", textDecoration: "underline", textUnderlineOffset: "3px" }}>
                   Executive AI Strategy
                 </Link>
@@ -476,7 +476,7 @@ export default function ClarityPro() {
             <p>
               A guided 1:1 process that turns your existing expertise into a
               clear niche, a pressure-tested offer, a recognizable voice, and a
-              practical content direction—built with AI support, refined by your
+              practical content direction, built with AI support, refined by your
               judgment, and delivered to you in writing.
             </p>
           </details>
@@ -485,13 +485,13 @@ export default function ClarityPro() {
             <p>
               Yes. It is a private 60-minute Clarity Review with Tabitha,
               followed by a written before/after positioning statement and a
-              personal voice note—not a course, and not a group program.
+              personal voice note, not a course, and not a group program.
             </p>
           </details>
           <details>
             <summary>Can Clarity Pro™ create content for me?</summary>
             <p>
-              It gives you direction and a clear plan—not a stream of generic
+              It gives you direction and a clear plan, not a stream of generic
               posts. The goal is a clearer business first; better content is
               what naturally follows.
             </p>
@@ -509,8 +509,8 @@ export default function ClarityPro() {
             <summary>What if I need the full build-out, not just clarity?</summary>
             <p>
               Clarity Pro™ is the clarity engagement. If you want that clarity
-              turned into launch-ready assets—a sales page, content plan, and
-              campaign direction—that is handled through{" "}
+              turned into launch-ready assets (a sales page, content plan, and
+              campaign direction), that is handled through{" "}
               <Link to="/executive-ai-strategy" style={{ color: "var(--c-gold-dark)", textDecoration: "underline", textUnderlineOffset: "3px" }}>
                 Executive AI Strategy
               </Link>
@@ -547,7 +547,7 @@ export default function ClarityPro() {
         </h2>
         <p>
           If the business underneath your content is not yet clear, Clarity Pro™
-          gives you the niche, offer, voice, and message to build on—in one
+          gives you the niche, offer, voice, and message to build on, in one
           focused session, delivered in writing.
         </p>
         <a className="button button-gold button-large" href="#pricing">
